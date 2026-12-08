@@ -125,6 +125,28 @@
   }
   .profile button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.18);}
 
+  .profile .auto-btn{
+    width:100%;margin-top:8px;padding:11px 12px;cursor:pointer;
+    border:none;border-radius:10px;
+    background:linear-gradient(180deg,#b32424,#7a1414);color:#fff4e2;
+    font-size:13.5px;letter-spacing:.05em;
+    box-shadow:0 8px 18px rgba(122,20,20,.3);
+    transition:filter .12s ease;
+  }
+  .profile .auto-btn:hover{filter:brightness(1.08);}
+  .profile .auto-btn.on{background:linear-gradient(180deg,#555,#333);}
+
+  .voice-pick{
+    margin-top:12px;display:flex;align-items:center;gap:8px;
+    font-size:12px;color:var(--ink-soft);
+  }
+  .voice-pick label{flex:none;}
+  .voice-pick select{
+    flex:1;min-width:0;padding:7px 8px;border-radius:8px;
+    border:1px solid var(--line);background:#fffdf7;color:var(--ink);
+    font-size:12px;outline:none;
+  }
+
   /* 右侧聊天 */
   .chat-wrap{
     background:linear-gradient(180deg,#fffdf7,#f7f0e2);
@@ -314,6 +336,11 @@
       <li>途经十一省　十八座山脉</li>
     </ul>
     <button id="showAll">查看全部十个问题</button>
+    <button class="auto-btn" id="autoBtn" type="button">▶ 连续朗读全部十问</button>
+    <div class="voice-pick" id="voicePickWrap" hidden>
+      <label for="voicePick">声音</label>
+      <select id="voicePick"></select>
+    </div>
   </aside>
 
   <section class="chat-wrap">
@@ -446,15 +473,38 @@
   var synth = window.speechSynthesis || null;
   var voiceOn = true;
   var zhVoice = null;
+  var voiceList = [];
+  var savedVoiceName = null;
+  try{ savedVoiceName = localStorage.getItem("cz_voice_name") || null; }catch(e){}
 
-  function pickVoice(){
+  var MALE_RE   = /Yunxi|Yunyang|Yunjian|Yunfeng|Yunhao|Kangkang|Liang|Yunye|Male|男/i;
+  var FEMALE_RE = /Xiaoxiao|Xiaoyi|Huihui|Yaoyao|Tingting|Xiaomeng|Female|女/i;
+
+  function buildVoiceList(){
     if(!synth) return;
     var vs = synth.getVoices() || [];
-    var list = vs.filter(function(v){ return /^zh/i.test(v.lang); });
-    zhVoice = list.filter(function(v){
-      return /Xiaoxiao|Xiaoyi|Huihui|Yaoyao|Kangkang|Tingting|Natural|Yunxi|Yunyang/i.test(v.name);
-    })[0] || list[0] || null;
+    voiceList = vs.filter(function(v){ return /^zh/i.test(v.lang); });
+    if(!voiceList.length){
+      voiceList = vs.filter(function(v){ return /Chinese|中文|Mandarin/i.test(v.name); });
+    }
+
+    /* 1. 用户手动指定优先 */
+    if(savedVoiceName){
+      zhVoice = voiceList.filter(function(v){ return v.name === savedVoiceName; })[0] || null;
+    }
+    /* 2. 自动：优先男声 */
+    if(!zhVoice){
+      zhVoice = voiceList.filter(function(v){ return MALE_RE.test(v.name) && !FEMALE_RE.test(v.name); })[0]
+             || voiceList.filter(function(v){ return MALE_RE.test(v.name); })[0]
+             || voiceList.filter(function(v){ return /Yun|Kang|Liang/i.test(v.name); })[0]
+             || voiceList[0]
+             || null;
+    }
+    renderVoicePick();
   }
+
+  function pickVoice(){ buildVoiceList(); }
+
   if(synth){
     pickVoice();
     if(typeof synth.onvoiceschanged !== "undefined"){
@@ -462,20 +512,67 @@
     }
   }
 
-  function speak(text){
-    if(!voiceOn || !synth || !text) return;
+  function speak(text, cb){
+    if(!voiceOn || !synth || !text){
+      if(cb){ setTimeout(cb, 0); }
+      return;
+    }
     try{
       /* iOS 上「先 cancel 再 speak」同一帧会静默失败，
          所以只在确实正在朗读时才打断 */
       if(synth.speaking || synth.pending){ synth.cancel(); }
       var u = new SpeechSynthesisUtterance(text);
       u.lang = "zh-CN";
-      u.rate = 0.88;   /* 放慢一点，像老人讲话 */
-      u.pitch = 0.82;  /* 压低音调 */
+      u.rate = 0.78;   /* 更慢 */
+      u.pitch = 0.70;  /* 更低，接近老年男声 */
       u.volume = 1;
       if(zhVoice){ u.voice = zhVoice; }
+      var done = false;
+      var fin = function(){ if(done) return; done = true; if(cb){ cb(); } };
+      u.onend = fin;
+      u.onerror = fin;
       synth.speak(u);
-    }catch(e){}
+    }catch(e){
+      if(cb){ setTimeout(cb, 0); }
+    }
+  }
+
+  function renderVoicePick(){
+    var wrap = document.getElementById("voicePickWrap");
+    var sel  = document.getElementById("voicePick");
+    if(!wrap || !sel) return;
+    if(!voiceList.length){ wrap.hidden = true; return; }
+    wrap.hidden = false;
+    sel.innerHTML = "";
+    var optAuto = document.createElement("option");
+    optAuto.value = "";
+    optAuto.textContent = "自动（优先男声）";
+    sel.appendChild(optAuto);
+    voiceList.forEach(function(v){
+      var o = document.createElement("option");
+      o.value = v.name;
+      o.textContent = v.name.replace(/^Microsoft\s+/i, "")
+                            .replace(/\s*-\s*Chinese.*$/i, "")
+                            .replace(/\s*Online.*$/i, " · 在线")
+                            .trim();
+      if(zhVoice && v.name === zhVoice.name){ o.selected = true; }
+      sel.appendChild(o);
+    });
+    if(!zhVoice){ optAuto.selected = true; }
+  }
+
+  var selEl = document.getElementById("voicePick");
+  if(selEl){
+    selEl.addEventListener("change", function(){
+      savedVoiceName = selEl.value || null;
+      try{
+        if(savedVoiceName){ localStorage.setItem("cz_voice_name", savedVoiceName); }
+        else{ localStorage.removeItem("cz_voice_name"); }
+      }catch(e){}
+      zhVoice = null;
+      buildVoiceList();
+      speak("孩子，我是这样说话的。");
+    });
   }
 
   function stopSpeak(){
@@ -526,6 +623,59 @@
       try{ localStorage.setItem("cz_voice", voiceOn ? "1" : "0"); }catch(err){}
     });
   }
+
+  /* ============ 连续朗读模式 ============ */
+  var autoRunning = false;
+  var autoIndex = 0;
+  var autoBtn = document.getElementById("autoBtn");
+
+  function updateAutoBtn(){
+    if(!autoBtn) return;
+    if(autoRunning){
+      autoBtn.textContent = "■ 停止朗读（" + Math.min(autoIndex + 1, 10) + "/10）";
+      autoBtn.classList.add("on");
+    }else{
+      autoBtn.textContent = "▶ 连续朗读全部十问";
+      autoBtn.classList.remove("on");
+    }
+  }
+
+  function stopAuto(){
+    autoRunning = false;
+    stopSpeak();
+    busy = false;
+    if(sendBtn){ sendBtn.disabled = false; }
+    updateAutoBtn();
+  }
+
+  function autoStep(){
+    if(!autoRunning) return;
+    if(autoIndex >= QA.length){ stopAuto(); return; }
+    var item = QA[autoIndex];
+    addMsg("me", item.q, false);
+    addMsg("vet", item.a, false);
+    updateAutoBtn();
+    speak(item.a, function(){
+      if(!autoRunning) return;
+      autoIndex++;
+      setTimeout(autoStep, 900);
+    });
+  }
+
+  function startAuto(){
+    if(!synth) return;
+    if(autoRunning){ stopAuto(); return; }
+    if(!voiceOn){ voiceOn = true; renderVoiceBtn(); }
+    autoRunning = true;
+    autoIndex = 0;
+    busy = true;
+    if(sendBtn){ sendBtn.disabled = true; }
+    updateAutoBtn();
+    autoStep();   /* 同步调用，保证在点击手势上下文里触发第一句 */
+  }
+
+  if(autoBtn){ autoBtn.addEventListener("click", startAuto); }
+  updateAutoBtn();
 
   function scrollDown(){
     chat.scrollTop = chat.scrollHeight;
