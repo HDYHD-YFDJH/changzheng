@@ -49,6 +49,14 @@
     0%,100%{text-shadow:0 0 12px rgba(232,196,106,.35)}
     50%{text-shadow:0 0 26px rgba(232,196,106,.8)}
   }
+  .wx-tip{
+    max-width:min(900px,92vw);margin:0 auto 12px;padding:9px 16px;
+    background:rgba(255,240,214,.14);
+    border:1px solid rgba(232,196,106,.5);
+    border-radius:10px;color:#ffe9c4;font-size:12.5px;line-height:1.7;
+    text-align:center;
+  }
+  .wx-tip b{color:#ffd98a;}
   header h1{
     margin:10px 0 6px;
     font-family:"Songti SC","STSong","SimSun",serif;
@@ -290,6 +298,10 @@
   <div class="rule"></div>
 </header>
 
+<div class="wx-tip" id="wxTip" hidden>
+  微信内置浏览器不支持语音朗读　请点右上角 <b>「···」→ 在浏览器打开</b>，就能听到老红军说话了
+</div>
+
 <main>
   <aside class="profile">
     <div class="avatar">★</div>
@@ -453,7 +465,9 @@
   function speak(text){
     if(!voiceOn || !synth || !text) return;
     try{
-      synth.cancel();
+      /* iOS 上「先 cancel 再 speak」同一帧会静默失败，
+         所以只在确实正在朗读时才打断 */
+      if(synth.speaking || synth.pending){ synth.cancel(); }
       var u = new SpeechSynthesisUtterance(text);
       u.lang = "zh-CN";
       u.rate = 0.88;   /* 放慢一点，像老人讲话 */
@@ -486,6 +500,14 @@
     if(localStorage.getItem("cz_voice") === "0"){ voiceOn = false; }
   }catch(e){}
   if(!synth){ voiceOn = false; }
+
+  /* 微信内置浏览器（X5/WKWebView）基本不支持 speechSynthesis，
+     给出明确提示，引导到系统浏览器打开 */
+  var isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+  if(isWeChat){
+    var wt = document.getElementById("wxTip");
+    if(wt){ wt.hidden = false; }
+  }
 
   function renderVoiceBtn(){
     if(!voiceBtn) return;
@@ -612,7 +634,6 @@
 
   function ask(qText){
     if(busy) return;
-    stopSpeak();
     busy = true;
     sendBtn.disabled = true;
     input.value = "";
@@ -621,11 +642,14 @@
 
     var reply = answer(qText);
 
+    /* 关键：必须在点击事件的同步调用栈里触发朗读，
+       iOS / 微信 才允许发声。放到 setTimeout 里会被拦。 */
+    speak(reply);
+
     setTimeout(function(){
       var wait = 380 + Math.min(700, reply.length * 4);
       setTimeout(function(){
         addMsg("vet", reply, true).then(function(){
-          speak(reply);
           busy = false;
           sendBtn.disabled = false;
           input.focus();
