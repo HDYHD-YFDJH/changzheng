@@ -196,15 +196,30 @@
     outline:none;transition:border-color .15s, box-shadow .15s;
   }
   .composer input:focus{border-color:var(--red-500);box-shadow:0 0 0 3px rgba(198,40,40,.12);}
-  .composer button{
+  .composer button[type="submit"]{
     padding:0 26px;border:none;border-radius:12px;cursor:pointer;
     background:linear-gradient(180deg,#b32424,#7a1414);color:#fff4e2;
     font-size:15px;letter-spacing:.14em;
     box-shadow:0 8px 20px rgba(122,20,20,.35);
     transition:transform .12s ease,filter .12s ease;
   }
-  .composer button:hover{transform:translateY(-1px);filter:brightness(1.06);}
-  .composer button:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+  .composer button[type="submit"]:hover{transform:translateY(-1px);filter:brightness(1.06);}
+  .composer button[type="submit"]:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+  .voice-btn{
+    width:48px;flex:none;border-radius:12px;cursor:pointer;line-height:1;
+    border:1px solid rgba(122,20,20,.22);background:#fffdf7;font-size:19px;
+    transition:all .14s ease;
+  }
+  .voice-btn:hover{background:#f3e8d3;}
+  .voice-btn.off{opacity:.4;filter:grayscale(1);}
+
+  .replay{
+    margin-top:5px;border:none;background:transparent;cursor:pointer;
+    color:var(--red-500);font-size:11.5px;opacity:.5;padding:0 2px;
+    letter-spacing:.04em;
+  }
+  .replay:hover{opacity:1;}
 
   footer{
     text-align:center;color:rgba(255,244,225,.5);
@@ -293,6 +308,7 @@
     <div class="chat" id="chat"></div>
     <div class="chips" id="chips"></div>
     <form class="composer" id="form">
+      <button type="button" class="voice-btn" id="voiceBtn" title="朗读回答（点击开关）">🔊</button>
       <input id="input" placeholder="孩子，你想问点什么？" autocomplete="off" />
       <button type="submit" id="send">问</button>
     </form>
@@ -414,6 +430,81 @@
   var busy = false;
   var greeted = false;
 
+  /* ============ 语音朗读（浏览器内置 TTS） ============ */
+  var synth = window.speechSynthesis || null;
+  var voiceOn = true;
+  var zhVoice = null;
+
+  function pickVoice(){
+    if(!synth) return;
+    var vs = synth.getVoices() || [];
+    var list = vs.filter(function(v){ return /^zh/i.test(v.lang); });
+    zhVoice = list.filter(function(v){
+      return /Xiaoxiao|Xiaoyi|Huihui|Yaoyao|Kangkang|Tingting|Natural|Yunxi|Yunyang/i.test(v.name);
+    })[0] || list[0] || null;
+  }
+  if(synth){
+    pickVoice();
+    if(typeof synth.onvoiceschanged !== "undefined"){
+      synth.onvoiceschanged = pickVoice;
+    }
+  }
+
+  function speak(text){
+    if(!voiceOn || !synth || !text) return;
+    try{
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-CN";
+      u.rate = 0.88;   /* 放慢一点，像老人讲话 */
+      u.pitch = 0.82;  /* 压低音调 */
+      u.volume = 1;
+      if(zhVoice){ u.voice = zhVoice; }
+      synth.speak(u);
+    }catch(e){}
+  }
+
+  function stopSpeak(){
+    if(synth){ try{ synth.cancel(); }catch(e){} }
+  }
+
+  /* iOS / Chrome 需要一次用户手势才允许发声 */
+  var unlocked = false;
+  function unlockAudio(){
+    if(unlocked || !synth) return;
+    unlocked = true;
+    try{
+      var u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0;
+      synth.speak(u);
+    }catch(e){}
+  }
+  document.addEventListener("click", unlockAudio, { once:true });
+
+  var voiceBtn = document.getElementById("voiceBtn");
+  try{
+    if(localStorage.getItem("cz_voice") === "0"){ voiceOn = false; }
+  }catch(e){}
+  if(!synth){ voiceOn = false; }
+
+  function renderVoiceBtn(){
+    if(!voiceBtn) return;
+    voiceBtn.textContent = voiceOn ? "🔊" : "🔇";
+    voiceBtn.classList.toggle("off", !voiceOn);
+    voiceBtn.title = voiceOn ? "语音朗读：开（点击关闭）" : "语音朗读：关（点击开启）";
+  }
+  renderVoiceBtn();
+
+  if(voiceBtn){
+    voiceBtn.addEventListener("click", function(e){
+      e.preventDefault();
+      voiceOn = !voiceOn;
+      if(!voiceOn){ stopSpeak(); }
+      renderVoiceBtn();
+      try{ localStorage.setItem("cz_voice", voiceOn ? "1" : "0"); }catch(err){}
+    });
+  }
+
   function scrollDown(){
     chat.scrollTop = chat.scrollHeight;
   }
@@ -438,6 +529,21 @@
 
     col.appendChild(label);
     col.appendChild(bubble);
+
+    /* 老红军的每条回答都带一个重播按钮 */
+    if(role !== "me"){
+      var rp = document.createElement("button");
+      rp.type = "button";
+      rp.className = "replay";
+      rp.textContent = "🔊 重播";
+      rp.title = "再听一遍这句话";
+      rp.addEventListener("click", function(e){
+        e.stopPropagation();
+        speak(text);
+      });
+      col.appendChild(rp);
+    }
+
     wrap.appendChild(who);
     wrap.appendChild(col);
     chat.appendChild(wrap);
@@ -506,6 +612,7 @@
 
   function ask(qText){
     if(busy) return;
+    stopSpeak();
     busy = true;
     sendBtn.disabled = true;
     input.value = "";
@@ -518,6 +625,7 @@
       var wait = 380 + Math.min(700, reply.length * 4);
       setTimeout(function(){
         addMsg("vet", reply, true).then(function(){
+          speak(reply);
           busy = false;
           sendBtn.disabled = false;
           input.focus();
