@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>长征记忆 · 老红军访谈</title>
+<style>
+  :root{
+    --red-900:#5c0f0f;
+    --red-800:#7a1414;
+    --red-700:#9b1b1b;
+    --red-500:#c62828;
+    --gold:#e8c46a;
+    --gold-soft:#f0d99a;
+    --paper:#f6f0e4;
+    --paper-2:#efe6d4;
+    --ink:#2a2320;
+    --ink-soft:#5d534b;
+    --line:rgba(122,20,20,.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #8e1a1a 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, #6d1010 0%, transparent 55%),
+      linear-gradient(160deg,#4a0b0b 0%,#651111 45%,#4a0b0b 100%);
+    min-height:100vh;
+    display:flex;flex-direction:column;
+    overflow-x:hidden;
+  }
+  /* 顶部 */
+  header{
+    text-align:center;
+    padding:34px 20px 18px;
+    color:#fff8ea;
+    position:relative;
+  }
+  header .star{
+    font-size:34px;color:var(--gold);
+    text-shadow:0 0 18px rgba(232,196,106,.55);
+    line-height:1;
+    animation:glow 3.5s ease-in-out infinite;
+  }
+  @keyframes glow{
+    0%,100%{text-shadow:0 0 12px rgba(232,196,106,.35)}
+    50%{text-shadow:0 0 26px rgba(232,196,106,.8)}
+  }
+  header h1{
+    margin:10px 0 6px;
+    font-family:"Songti SC","STSong","SimSun",serif;
+    font-size:34px;letter-spacing:.22em;text-indent:.22em;
+    font-weight:700;
+  }
+  header .sub{
+    margin:0;color:rgba(255,244,225,.72);
+    font-size:13px;letter-spacing:.16em;
+  }
+  header .rule{
+    width:120px;height:1px;margin:16px auto 0;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+    opacity:.7;
+  }
+
+  /* 主体 */
+  main{
+    flex:1;
+    width:min(1180px,94vw);
+    margin:8px auto 0;
+    display:grid;
+    grid-template-columns:290px 1fr;
+    gap:22px;
+    padding-bottom:22px;
+  }
+
+  /* 左侧人物卡 */
+  .profile{
+    background:linear-gradient(180deg,rgba(255,252,245,.97),rgba(240,230,212,.95));
+    border-radius:18px;
+    padding:26px 22px;
+    box-shadow:0 18px 44px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.6);
+    align-self:start;
+    position:sticky;top:22px;
+  }
+  .profile .avatar{
+    width:96px;height:96px;margin:0 auto 16px;
+    border-radius:50%;
+    display:grid;place-items:center;
+    font-size:40px;color:var(--gold-soft);
+    background:radial-gradient(circle at 35% 30%,#b32424,#6d1010 70%);
+    box-shadow:0 10px 24px rgba(109,16,16,.45), inset 0 0 0 3px rgba(232,196,106,.55);
+  }
+  .profile h2{
+    margin:0;text-align:center;font-size:21px;letter-spacing:.12em;
+    font-family:"Songti SC","STSong","SimSun",serif;color:var(--red-800);
+  }
+  .profile .meta{
+    margin:6px 0 18px;text-align:center;font-size:12px;
+    color:var(--ink-soft);letter-spacing:.1em;
+  }
+  .profile ul{
+    list-style:none;margin:0 0 18px;padding:14px;
+    background:rgba(255,255,255,.55);
+    border:1px solid var(--line);border-radius:10px;
+    font-size:12.5px;color:var(--ink-soft);line-height:2;
+  }
+  .profile ul li::before{content:"▪";color:var(--red-500);margin-right:8px;}
+  .profile button{
+    width:100%;padding:11px 12px;cursor:pointer;
+    border:1px solid rgba(122,20,20,.3);border-radius:10px;
+    background:linear-gradient(180deg,#fffdf8,#f3e8d3);
+    color:var(--red-800);font-size:13.5px;letter-spacing:.06em;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .profile button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.18);}
+
+  /* 右侧聊天 */
+  .chat-wrap{
+    background:linear-gradient(180deg,#fffdf7,#f7f0e2);
+    border-radius:18px;
+    box-shadow:0 18px 44px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.65);
+    display:flex;flex-direction:column;
+    min-height:560px;height:calc(100vh - 250px);
+    overflow:hidden;
+  }
+  .chat{
+    flex:1;overflow-y:auto;padding:24px 24px 8px;
+    scroll-behavior:smooth;
+  }
+  .chat::-webkit-scrollbar{width:8px;}
+  .chat::-webkit-scrollbar-thumb{background:rgba(122,20,20,.2);border-radius:8px;}
+
+  .msg{display:flex;gap:10px;margin-bottom:18px;animation:rise .35s ease both;}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .msg .who{
+    width:36px;height:36px;border-radius:50%;flex:none;
+    display:grid;place-items:center;font-size:15px;
+  }
+  .msg.vet .who{background:radial-gradient(circle at 35% 30%,#b32424,#6d1010);color:var(--gold-soft);box-shadow:inset 0 0 0 2px rgba(232,196,106,.5);}
+  .msg.me{flex-direction:row-reverse;}
+  .msg.me .who{background:linear-gradient(180deg,#e9dcbe,#d8c69c);color:#6b4a12;}
+  .bubble{
+    max-width:76%;padding:13px 16px;border-radius:14px;
+    font-size:15px;line-height:1.85;letter-spacing:.02em;
+    position:relative;
+  }
+  .msg.vet .bubble{
+    background:#fff;border:1px solid rgba(122,20,20,.12);
+    color:var(--ink);border-top-left-radius:4px;
+    box-shadow:0 4px 14px rgba(122,20,20,.07);
+  }
+  .msg.me .bubble{
+    background:linear-gradient(180deg,#9b1b1b,#7a1414);color:#fff4e2;
+    border-top-right-radius:4px;
+    box-shadow:0 6px 16px rgba(122,20,20,.3);
+  }
+  .bubble .cursor{
+    display:inline-block;width:2px;height:1em;background:var(--red-500);
+    margin-left:2px;vertical-align:-2px;animation:blink .8s step-end infinite;
+  }
+  @keyframes blink{50%{opacity:0}}
+
+  .msg .label{
+    font-size:11px;color:var(--ink-soft);margin-bottom:4px;letter-spacing:.08em;
+  }
+  .msg .col{display:flex;flex-direction:column;}
+  .msg.vet .col{align-items:flex-start;}
+  .msg.me .col{align-items:flex-end;}
+
+  /* 快捷问题 */
+  .chips{
+    display:flex;gap:7px;padding:10px 18px 6px;flex-wrap:wrap;
+    border-top:1px dashed rgba(122,20,20,.15);
+    background:rgba(255,252,245,.6);
+  }
+  .chip{
+    border:1px solid rgba(122,20,20,.22);background:#fffdf7;color:var(--red-800);
+    font-size:12px;padding:6px 10px;border-radius:999px;cursor:pointer;
+    white-space:nowrap;transition:all .14s ease;
+  }
+  .chip:hover{background:var(--red-800);color:#fff3df;border-color:var(--red-800);}
+  .chip .n{opacity:.55;margin-right:5px;font-size:11px;}
+
+  /* 输入区 */
+  .composer{
+    display:flex;gap:10px;padding:14px 18px 18px;
+    background:linear-gradient(180deg,rgba(255,252,245,.2),rgba(240,230,212,.65));
+  }
+  .composer input{
+    flex:1;padding:14px 16px;border-radius:12px;
+    border:1px solid rgba(122,20,20,.22);
+    background:#fff;font-size:14.5px;color:var(--ink);
+    outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  .composer input:focus{border-color:var(--red-500);box-shadow:0 0 0 3px rgba(198,40,40,.12);}
+  .composer button{
+    padding:0 26px;border:none;border-radius:12px;cursor:pointer;
+    background:linear-gradient(180deg,#b32424,#7a1414);color:#fff4e2;
+    font-size:15px;letter-spacing:.14em;
+    box-shadow:0 8px 20px rgba(122,20,20,.35);
+    transition:transform .12s ease,filter .12s ease;
+  }
+  .composer button:hover{transform:translateY(-1px);filter:brightness(1.06);}
+  .composer button:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+  footer{
+    text-align:center;color:rgba(255,244,225,.5);
+    font-size:12px;letter-spacing:.28em;padding:10px 0 22px;
+  }
+
+  /* 弹层 */
+  .modal{
+    position:fixed;inset:0;background:rgba(30,6,6,.62);backdrop-filter:blur(3px);
+    display:none;place-items:center;z-index:50;padding:20px;
+  }
+  .modal.on{display:grid;}
+  .modal .box{
+    width:min(640px,94vw);max-height:80vh;overflow:auto;
+    background:linear-gradient(180deg,#fffdf7,#f5ecda);
+    border-radius:16px;padding:26px 26px 18px;
+    box-shadow:0 30px 70px rgba(0,0,0,.5);
+  }
+  .modal h3{
+    margin:0 0 4px;font-family:"Songti SC","STSong","SimSun",serif;
+    color:var(--red-800);font-size:20px;letter-spacing:.1em;
+  }
+  .modal .hint{margin:0 0 16px;font-size:12px;color:var(--ink-soft);}
+  .modal ol{margin:0;padding-left:22px;font-size:14px;line-height:1.9;color:var(--ink);}
+  .modal ol li{cursor:pointer;padding:6px 0;border-bottom:1px dashed rgba(122,20,20,.12);}
+  .modal ol li:hover{color:var(--red-500);}
+  .modal .close{
+    margin-top:16px;width:100%;padding:11px;border-radius:10px;cursor:pointer;
+    border:1px solid rgba(122,20,20,.25);background:#fffdf7;color:var(--red-800);
+  }
+
+  @media (max-width:860px){
+    header{padding:22px 16px 12px;}
+    header .star{font-size:26px;}
+    header h1{font-size:25px;letter-spacing:.14em;text-indent:.14em;margin:8px 0 5px;}
+    header .sub{font-size:11px;letter-spacing:.05em;line-height:1.7;white-space:normal;}
+    header .rule{margin-top:12px;}
+    main{grid-template-columns:1fr;gap:14px;width:92vw;padding-bottom:14px;flex:0 0 auto;align-content:start;}
+    .profile{
+      position:static;padding:16px 16px 14px;border-radius:14px;
+      display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;
+    }
+    .profile .avatar{width:54px;height:54px;font-size:23px;margin:0;}
+    .profile h2{text-align:left;font-size:18px;letter-spacing:.08em;}
+    .profile .meta{text-align:left;margin:4px 0 0;font-size:11px;}
+    .profile ul{grid-column:1 / -1;margin:12px 0 0;padding:10px 12px;font-size:12px;line-height:1.85;}
+    .profile button{grid-column:1 / -1;margin-top:10px;padding:9px;}
+    .chat-wrap{height:auto;min-height:0;border-radius:14px;}
+    .chat{height:52vh;min-height:250px;padding:16px 14px 4px;}
+    .msg{gap:8px;margin-bottom:14px;}
+    .msg .who{width:30px;height:30px;font-size:13px;}
+    .bubble{max-width:82%;font-size:14px;line-height:1.8;padding:11px 13px;}
+    .chips{padding:8px 12px 4px;gap:6px;}
+    .chip{font-size:11.5px;padding:5px 9px;}
+    .composer{padding:10px 12px 14px;gap:8px;}
+    .composer input{padding:12px 14px;font-size:14px;}
+    .composer button{padding:0 20px;font-size:14px;letter-spacing:.08em;}
+    footer{font-size:11px;letter-spacing:.18em;padding:6px 0 18px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="star">★</div>
+  <h1>长征记忆</h1>
+  <p class="sub">一位老红军的口述访谈 · 1934 — 1936</p>
+  <div class="rule"></div>
+</header>
+
+<main>
+  <aside class="profile">
+    <div class="avatar">★</div>
+    <h2>老红军</h2>
+    <p class="meta">亲历者 · 二万五千里</p>
+    <ul>
+      <li>1934年10月　踏上征程</li>
+      <li>1935年　翻雪山 过草地</li>
+      <li>1936年10月　胜利会师</li>
+      <li>途经十一省　十八座山脉</li>
+    </ul>
+    <button id="showAll">查看全部十个问题</button>
+  </aside>
+
+  <section class="chat-wrap">
+    <div class="chat" id="chat"></div>
+    <div class="chips" id="chips"></div>
+    <form class="composer" id="form">
+      <input id="input" placeholder="孩子，你想问点什么？" autocomplete="off" />
+      <button type="submit" id="send">问</button>
+    </form>
+  </section>
+</main>
+
+<footer>铭 记 历 史 · 珍 爱 和 平</footer>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h3>老红军能回答的十个问题</h3>
+    <p class="hint">点击任意一问，即可听到回答</p>
+    <ol id="allList"></ol>
+    <button class="close" id="closeModal">合上</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ 问答数据 ============ */
+  var QA = [
+    { n:"①", q:"长征路上最让您难忘的一件事是什么？",
+      a:"最难忘的就是过草地！草地里没有粮食，很多战友饿到走不动，大家互相搀扶着往前走，谁都不丢下谁！",
+      keys:["难忘","过草地","草地","一件事","印象最深","最记得"] },
+
+    { n:"②", q:"在艰苦的行军途中，您是怎样坚持下来的？",
+      a:"心里一直相信革命一定会胜利！一想到能让以后的老百姓过上好日子，再苦再累我都能咬牙坚持住！",
+      keys:["坚持","怎么坚持","信念","撑下来","行军途中","咬牙"] },
+
+    { n:"③", q:"战斗的时候，您心里想的是什么？",
+      a:"心里想的就是保护老百姓！为了咱们祖国的解放，再危险也要勇敢往前冲！",
+      keys:["战斗","打仗","冲锋","心里想","上阵","拼命"] },
+
+    { n:"④", q:"行军经常吃不饱穿不暖，您是怎么克服困难的？",
+      a:"没有粮食就挖野菜、啃树皮，衣服破了缝了又缝！大家团结在一起，互相分担困难！",
+      keys:["吃不饱","穿不暖","饿了","吃什么","野菜","树皮","克服困难","衣服"] },
+
+    { n:"⑤", q:"在您心中，我们为什么一定要取得胜利？",
+      a:"就是想把坏人赶走！让天下的穷苦人民都能翻身，过上安稳幸福的生活！",
+      keys:["为什么","胜利","一定要赢","打赢","意义"] },
+
+    { n:"⑥", q:"战友之间，大家是怎样互相帮助的？",
+      a:"身体强壮的战友搀扶体弱的，有一口吃的就分给同伴！有福同享，有难同当！",
+      keys:["战友","互相帮助","帮助","照顾","同伴"] },
+
+    { n:"⑦", q:"您有没有想念家乡和亲人的时候？",
+      a:"怎么不想啊！但是为了千千万万的亲人都不再受苦，我们只能暂时放下思念，奋勇向前！",
+      keys:["想念","家乡","亲人","想家","父母","思念"] },
+
+    { n:"⑧", q:"面对敌人的围追堵截，您害怕过吗？",
+      a:"说不紧张是假的！但是一想到肩上的责任，我就鼓起勇气，和敌人顽强战斗！",
+      keys:["害怕","紧张","恐惧","围追堵截","怕不怕"] },
+
+    { n:"⑨", q:"您最希望留给我们新一代少年什么话？",
+      a:"孩子们！一定要好好学习！珍惜来之不易的时光，长大报效我们伟大的祖国！",
+      keys:["希望","少年","孩子","嘱咐","寄语","下一代","好好学习"] },
+
+    { n:"⑩", q:"如果看到现在幸福美好的生活，您想说些什么？",
+      a:"真好啊！我们所有的牺牲都值得了！希望你们好好努力，把祖国建设得更加繁荣强大！",
+      keys:["幸福","美好生活","值得","现在的日子","今天的生活","牺牲"] }
+  ];
+
+  /* ============ 工具 ============ */
+  function norm(s){
+    return String(s)
+      .toLowerCase()
+      .replace(/[\s\u3000]/g,"")
+      .replace(/[，。！？、；：""''（）《》…—·,.!?;:"'()\[\]{}~`@#$%^&*_+=|\\/<>-]/g,"");
+  }
+  function bigrams(s){
+    var set = {};
+    for(var i=0;i<s.length-1;i++){ set[s.substr(i,2)] = 1; }
+    return set;
+  }
+  function overlap(a,b){
+    var n=0, k;
+    for(k in a){ if(b[k]) n++; }
+    var total = Object.keys(a).length + Object.keys(b).length - n;
+    return total>0 ? n/total : 0;
+  }
+
+  /* 返回得分最高的问答项 */
+  function bestMatch(text){
+    var t = norm(text);
+    if(!t) return null;
+    var best = null, bestScore = 0;
+    for(var i=0;i<QA.length;i++){
+      var item = QA[i];
+      var s = 0;
+
+      /* 1. 关键词命中 */
+      for(var j=0;j<item.keys.length;j++){
+        var k = norm(item.keys[j]);
+        if(k && t.indexOf(k) !== -1){ s += 6 + k.length * 2; }
+      }
+      /* 2. 与标准问句的双字重叠 */
+      s += overlap(bigrams(t), bigrams(norm(item.q))) * 40;
+
+      /* 3. 完整包含问句 */
+      if(t.indexOf(norm(item.q)) !== -1) s += 40;
+
+      if(s > bestScore){ bestScore = s; best = item; }
+    }
+    if(bestScore < 10) return { item:null, score:bestScore };
+    return { item:best, score:bestScore };
+  }
+
+  /* ============ DOM ============ */
+  var chat    = document.getElementById("chat");
+  var chips   = document.getElementById("chips");
+  var form    = document.getElementById("form");
+  var input   = document.getElementById("input");
+  var sendBtn = document.getElementById("send");
+  var modal   = document.getElementById("modal");
+  var allList = document.getElementById("allList");
+
+  var busy = false;
+  var greeted = false;
+
+  function scrollDown(){
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function addMsg(role, text, typing){
+    var wrap = document.createElement("div");
+    wrap.className = "msg " + (role === "me" ? "me" : "vet");
+
+    var who = document.createElement("div");
+    who.className = "who";
+    who.textContent = role === "me" ? "问" : "★";
+
+    var col = document.createElement("div");
+    col.className = "col";
+
+    var label = document.createElement("div");
+    label.className = "label";
+    label.textContent = role === "me" ? "我" : "老红军";
+
+    var bubble = document.createElement("div");
+    bubble.className = "bubble";
+
+    col.appendChild(label);
+    col.appendChild(bubble);
+    wrap.appendChild(who);
+    wrap.appendChild(col);
+    chat.appendChild(wrap);
+    scrollDown();
+
+    if(!typing){
+      bubble.textContent = text;
+      scrollDown();
+      return Promise.resolve();
+    }
+
+    return new Promise(function(resolve){
+      var i = 0;
+      var cursor = document.createElement("span");
+      cursor.className = "cursor";
+      bubble.appendChild(cursor);
+
+      var timer = setInterval(function(){
+        if(i >= text.length){
+          clearInterval(timer);
+          cursor.remove();
+          scrollDown();
+          resolve();
+          return;
+        }
+        /* 每次吐 1~2 个字，标点处略停 */
+        var step = 1;
+        var ch = text.charAt(i);
+        if("！？，。；、".indexOf(ch) !== -1) step = 1;
+        cursor.insertAdjacentText("beforebegin", text.substr(i, step));
+        i += step;
+        scrollDown();
+      }, 26);
+
+      /* 点击气泡可跳过打字 */
+      bubble.addEventListener("click", function(){
+        clearInterval(timer);
+        bubble.textContent = text;
+        scrollDown();
+        resolve();
+      }, { once:true });
+    });
+  }
+
+  /* ============ 回答逻辑 ============ */
+  function answer(text){
+    var t = norm(text);
+
+    /* 寒暄 */
+    if(/^(你好|您好|嗨|在吗|爷爷好|老爷爷好|首长好)/.test(t)){
+      return "孩子，你好啊！坐下慢慢说，有什么想问的，我都讲给你听。";
+    }
+    if(/^(谢谢|感谢|多谢|辛苦了)/.test(t)){
+      return "不用谢我，要谢就谢那些没能走出来的战友。孩子，把日子过好，就是最好的报答。";
+    }
+    if(/^(再见|拜拜|走了|告辞)/.test(t)){
+      return "好，去吧。记住咱们走过的路，别忘了来时的方向。";
+    }
+
+    var r = bestMatch(text);
+    if(r.item) return r.item.a;
+
+    return "孩子，这个问题……我一时想不起来该从哪儿说。要不你换个问法？" +
+           "或者点下面任意一个，我一件一件讲给你听。";
+  }
+
+  function ask(qText){
+    if(busy) return;
+    busy = true;
+    sendBtn.disabled = true;
+    input.value = "";
+
+    addMsg("me", qText, false);
+
+    var reply = answer(qText);
+
+    setTimeout(function(){
+      var wait = 380 + Math.min(700, reply.length * 4);
+      setTimeout(function(){
+        addMsg("vet", reply, true).then(function(){
+          busy = false;
+          sendBtn.disabled = false;
+          input.focus();
+        });
+      }, wait);
+    }, 260);
+  }
+
+  /* ============ 初始化 ============ */
+  function buildChips(){
+    chips.innerHTML = "";
+    QA.forEach(function(item, idx){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.innerHTML = '<span class="n">' + item.n + '</span>' + item.q;
+      b.addEventListener("click", function(){ ask(item.q); });
+      chips.appendChild(b);
+    });
+  }
+
+  function buildAllList(){
+    allList.innerHTML = "";
+    QA.forEach(function(item){
+      var li = document.createElement("li");
+      li.textContent = item.n + " " + item.q;
+      li.addEventListener("click", function(){
+        modal.classList.remove("on");
+        ask(item.q);
+      });
+      allList.appendChild(li);
+    });
+  }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = input.value.trim();
+    if(!v || busy) return;
+    ask(v);
+  });
+
+  document.getElementById("showAll").addEventListener("click", function(){
+    modal.classList.add("on");
+  });
+  document.getElementById("closeModal").addEventListener("click", function(){
+    modal.classList.remove("on");
+  });
+  modal.addEventListener("click", function(e){
+    if(e.target === modal) modal.classList.remove("on");
+  });
+
+  buildChips();
+  buildAllList();
+
+  /* 开场白 */
+  setTimeout(function(){
+    if(greeted) return;
+    greeted = true;
+    addMsg("vet",
+      "孩子，你来了。我是从长征路上走过来的一个老兵。" +
+      "二万五千里，雪山草地都过来了……你想问点什么？我慢慢跟你讲。",
+      true
+    );
+  }, 500);
+
+})();
+</script>
+</body>
+</html>
