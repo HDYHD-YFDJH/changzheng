@@ -414,6 +414,15 @@
       a:"我们的牺牲没有白费！希望你们守护好这片山河，继续奋勇前行。",
       keys:["现在","祖国","安宁","富强","想说什么","山河"] }
   ];
+  /* ============ 预生成音频（云健·男声） ============ */
+  var GREETING = "孩子，你来了。我是红三十四师的陈树湘。湘江边上，我带出去的那六千多个弟兄，大多没能过来……你想问什么，我慢慢跟你讲。";
+  var AUDIO_BASE = (location.pathname.indexOf("/xiangjiang/") >= 0 ? "../audio/" : "audio/");
+  var AUDIO_PREFIX = "xj_";
+  var AUDIO_MAP = {};
+  (function(){
+    for(var i=0;i<QA.length;i++){ AUDIO_MAP[QA[i].a] = AUDIO_BASE + AUDIO_PREFIX + "a" + (i+1) + ".mp3"; }
+    AUDIO_MAP[GREETING] = AUDIO_BASE + AUDIO_PREFIX + "greet.mp3";
+  })();
 
   /* ============ 工具 ============ */
   function norm(s){
@@ -515,13 +524,45 @@
     }
   }
 
+  var audioEl = null;
+  function getAudio(){
+    if(!audioEl){ audioEl = new Audio(); audioEl.preload = "auto"; }
+    return audioEl;
+  }
+
+  function playAudio(src, onEnd, onFail){
+    var done = false;
+    var fin = function(ok){
+      if(done) return; done = true;
+      if(ok){ if(onEnd) onEnd(); } else { if(onFail) onFail(); }
+    };
+    try{
+      var a = getAudio();
+      a.pause(); a.currentTime = 0;
+      a.onended = function(){ fin(true); };
+      a.onerror = function(){ fin(false); };
+      a.src = src;
+      var p = a.play();
+      if(p && p.catch){ p.catch(function(){ fin(false); }); }
+    }catch(e){ fin(false); }
+  }
+
+  function stopAudio(){
+    if(audioEl){ try{ audioEl.pause(); audioEl.currentTime = 0; }catch(e){} }
+  }
+
   function speak(text, cb){
-    if(!voiceOn || !synth || !text){
+    if(!voiceOn || !text){
       if(cb){ setTimeout(cb, 0); }
       return;
     }
-    /* 浏览器音色列表是异步加载的：朗读前再确认一次，
-       避免第一句话因为还没拿到音色而用了系统默认女声 */
+    var src = AUDIO_MAP[text];
+    if(src){ playAudio(src, cb, function(){ ttsSpeak(text, cb); }); return; }
+    ttsSpeak(text, cb);
+  }
+
+  function ttsSpeak(text, cb){
+    if(!synth){ if(cb){ setTimeout(cb, 0); } return; }
     if(!zhVoice && typeof buildVoiceList === "function"){ buildVoiceList(); }
     try{
       /* iOS 上「先 cancel 再 speak」同一帧会静默失败，
@@ -870,11 +911,7 @@
   setTimeout(function(){
     if(greeted) return;
     greeted = true;
-    addMsg("vet",
-      "孩子，你来了。我是红三十四师的陈树湘。" +
-      "湘江边上，我带出去的那六千多个弟兄，大多没能过来……你想问什么，我慢慢跟你讲。",
-      true
-    );
+    addMsg("vet", GREETING, true);
   }, 500);
 
 })();
