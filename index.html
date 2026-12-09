@@ -608,9 +608,12 @@
     if(!zhVoice){ optAuto.selected = true; }
     var nowEl = document.getElementById("voiceNow");
     if(nowEl){
-      nowEl.innerHTML = zhVoice
-        ? ("当前音色：<b>" + zhVoice.name.replace(/^Microsoft\s+/i,"").replace(/\s*-\s*Chinese.*$/i,"") + "</b>")
-        : "当前音色：<b>系统默认</b>（未检测到中文语音）";
+      var sysName = zhVoice ? zhVoice.name.replace(/^Microsoft\s+/i,"").replace(/\s*-\s*Chinese.*$/i,"") : "系统默认";
+      if(typeof AUDIO_MAP !== "undefined" && Object.keys(AUDIO_MAP).length){
+        nowEl.innerHTML = "人声：<b>云健 · 预生成音频</b>｜备用：" + sysName;
+      }else{
+        nowEl.innerHTML = "当前音色：<b>" + sysName + "</b>";
+      }
     }
   }
 
