@@ -517,6 +517,9 @@
       if(cb){ setTimeout(cb, 0); }
       return;
     }
+    /* 浏览器音色列表是异步加载的：朗读前再确认一次，
+       避免第一句话因为还没拿到音色而用了系统默认女声 */
+    if(!zhVoice && typeof buildVoiceList === "function"){ buildVoiceList(); }
     try{
       /* iOS 上「先 cancel 再 speak」同一帧会静默失败，
          所以只在确实正在朗读时才打断 */
