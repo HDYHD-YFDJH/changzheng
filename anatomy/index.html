@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人体肌肉 3D 查看器</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .hint{
+            position:fixed;top:0;left:0;right:0;z-index:20;
+            background:rgba(20,20,20,.78);color:#ddd;
+            font-size:13px;line-height:1.6;text-align:center;
+            padding:8px 12px;pointer-events:none;
+        }
+        .hint b{color:#ffd76a;}
+    </style>
+</head>
+<body>
+    <div class="hint">
+        拖拽<b>旋转</b> · 滚轮<b>缩放</b> · 右键<b>平移</b> ｜ 点击肌肉 = <b>高亮查看名称</b> ｜ 再点一次 = <b>剥离到旁边</b> ｜ 点击已剥离的 = <b>还原</b>
+    </div>
+
+    <div id="info-panel" class="info-panel hidden">
+        <button id="close-btn" class="close-btn">&times;</button>
+        <div id="info-type" class="info-type"></div>
+        <h3 id="info-title">部位信息</h3>
+        <p id="info-detail"></p>
+        <a id="info-wiki-link" class="wiki-link" href="#" target="_blank" style="display:none;">查看维基百科 →</a>
+    </div>
+
+    <div class="controls">
+        <button id="reset-btn" class="control-btn">复位全部</button>
+        <button id="toggle-muscles" class="control-btn toggle-btn active">肌肉</button>
+        <button id="toggle-bones" class="control-btn toggle-btn active">骨骼</button>
+        <button id="toggle-axes" class="control-btn toggle-btn">坐标轴</button>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script src="./libs/tween.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./libs/three.module.js",
+            "three/addons/": "./libs/"
+        }
+    }
+    </script>
+    <script type="module" src="viewer.js"></script>
+</body>
+</html>
