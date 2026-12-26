@@ -24,7 +24,7 @@
     <section class="hero">
       <div class="eyebrow">PC → Android · 合法串流</div>
       <h1>让朋友用手机<br /><em>加入你的游戏。</em></h1>
-      <p class="lede">电脑端负责运行 Steam 游戏，安卓端可通过浏览器加入。房间确认和画面传输使用 PeerJS/WebRTC；复杂网络仍建议用 Steam Remote Play Together 或 Steam Link。</p>
+      <p class="lede">电脑端负责运行 Steam 游戏，安卓端可通过浏览器加入。房间确认和画面传输使用 PeerJS/WebRTC；本页使用 STUN 尝试直连；复杂 NAT 需要自备 TURN 中继，正式游玩仍建议 Steam Remote Play Together 或 Steam Link。</p>
       <div class="hero-actions">
         <button class="btn primary" data-scroll="console">开始设置 <span>↓</span></button>
         <button class="btn ghost" data-scroll="guide">查看步骤</button>
@@ -53,7 +53,7 @@
       </article>
     </section>
 
-    <section class="notice"><div class="notice-icon">!</div><div><strong>这不是破解工具</strong><p>网页不会绕过 Steam 购买、授权或 DRM。《双人成行》需要在你的 Steam 账号上合法运行。网页可以传输画面与控制信号，但浏览器不能直接把信号注入 Steam 游戏；正式游玩请用 Steam Link。</p></div></section>
+    <section class="notice"><div class="notice-icon">!</div><div><strong>这不是破解工具</strong><p>网页不会绕过 Steam 购买、授权或 DRM。《双人成行》需要在你的 Steam 账号上合法运行。网页使用 WebRTC 传输画面与控制信号；复杂网络可能需要 TURN 中继。浏览器不能直接把信号注入 Steam 游戏，正式游玩请用 Steam Link。</p></div></section>
 
     <section id="guide" class="guide-section">
       <div class="section-title"><span class="kicker">推荐流程</span><h2>真正开始玩</h2></div>
@@ -62,7 +62,7 @@
         <div class="guide-card"><span>02</span><h3>运行游戏</h3><p>启动《双人成行》，从 Steam 好友列表邀请朋友。</p></div>
         <div class="guide-card"><span>03</span><h3>安卓加入</h3><p>朋友在 Steam Chat 接受邀请，随后用 Steam Link 进入。</p></div>
       </div>
-      <div class="compat"><span class="compat-label">跨网络</span><span class="bar"><i></i></span><span class="compat-text">需要稳定互联网；同一 Wi‑Fi 不是必须</span></div>
+      <div class="compat"><span class="compat-label">跨网络</span><span class="bar"><i></i></span><span class="compat-text">需要稳定互联网；STUN 直连，复杂 NAT 需 TURN</span></div>
     </section>
   </main>
 
