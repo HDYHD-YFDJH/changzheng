@@ -1,0 +1,9 @@
+{
+  "name":"Touch Stream 手机输入",
+  "short_name":"Touch Input",
+  "start_url":"./touch-input.html",
+  "display":"fullscreen",
+  "background_color":"#090d18",
+  "theme_color":"#090d18",
+  "orientation":"landscape"
+}
