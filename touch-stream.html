@@ -8,9 +8,10 @@
   <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 :root{--bg:#0b1020;--panel:#11182b;--line:#27314d;--text:#f5f7ff;--muted:#9aa6c4;--cyan:#62e6d8;--violet:#8e7dff;--pink:#ff8cc8}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 500px at 88% -10%,#252054 0%,transparent 65%),radial-gradient(700px 500px at -10% 42%,#122c4b 0%,transparent 70%),var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;min-height:100vh}.noise{position:fixed;inset:0;pointer-events:none;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}.topbar{height:72px;border-bottom:1px solid #202945;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(22px,6vw,88px);position:relative;z-index:1}.brand{display:flex;align-items:center;gap:11px;font-weight:600;letter-spacing:.02em}.brand-mark{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:linear-gradient(135deg,var(--cyan),#4e8dff);color:#081022;font:600 11px 'DM Mono',monospace}.pill{font:500 11px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.1em;border:1px solid #30405d;border-radius:99px;padding:8px 11px;color:#b8c5e3}.online i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);margin-right:7px}.shell{max-width:1150px;margin:auto;padding:90px clamp(22px,5vw,72px) 60px}.hero{max-width:730px}.eyebrow,.kicker{color:var(--cyan);font:500 11px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase}.hero h1{font-size:clamp(52px,8vw,92px);line-height:.98;letter-spacing:-.06em;margin:20px 0 28px;font-weight:600}.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),#9a98ff 70%,var(--pink));-webkit-background-clip:text;color:transparent}.lede{font-size:18px;line-height:1.65;color:var(--muted);max-width:630px}.hero-actions{display:flex;gap:12px;margin:30px 0 25px}.btn{font:600 14px 'Space Grotesk',sans-serif;border-radius:11px;padding:13px 19px;border:1px solid transparent;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}.primary{background:var(--cyan);color:#07131c}.secondary{background:#212c48;color:#dce5ff;border-color:#344363}.ghost{background:transparent;color:#dce5ff;border-color:#344363}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}.trust-row{display:flex;gap:20px;color:#7180a2;font:12px 'DM Mono',monospace;flex-wrap:wrap}.console-grid{display:grid;grid-template-columns:1.07fr .93fr;gap:18px;margin-top:100px}.panel{background:linear-gradient(145deg,rgba(22,32,56,.94),rgba(13,20,38,.92));border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 20px 70px #03071355}.panel-head{display:flex;justify-content:space-between;align-items:flex-start}.panel h2{margin:7px 0 0;font-size:25px;letter-spacing:-.03em}.step{font:500 12px 'DM Mono',monospace;color:#68799e;border:1px solid #33425f;border-radius:7px;padding:6px 8px}.muted{color:var(--muted);line-height:1.55;font-size:14px;margin:15px 0 22px}.room-box{border:1px dashed #3b4c6d;border-radius:13px;padding:16px 17px;display:flex;align-items:center;gap:14px;margin-bottom:15px;background:#0d1528}.room-label{font:11px 'DM Mono',monospace;color:#7786a7;text-transform:uppercase}.room-box strong{font:500 23px 'DM Mono',monospace;letter-spacing:.18em;color:var(--cyan);flex:1}.icon-btn{border:0;background:transparent;color:#8999be;font-size:19px;cursor:pointer}.button-row,.join-row{display:flex;gap:9px}.status{font:12px 'DM Mono',monospace;color:#8292b5;margin:16px 0 13px}.dot{display:inline-block;width:7px;height:7px;background:#66738c;border-radius:50%;margin-right:8px}.status.live{color:var(--cyan)}.status.live .dot{background:var(--cyan);box-shadow:0 0 9px var(--cyan)}.preview{display:block;width:100%;aspect-ratio:16/9;background:#080d18;border-radius:11px;object-fit:contain;border:1px solid #202e4a;margin-top:10px}.field-label{font:11px 'DM Mono',monospace;color:#7887a9;display:block;margin-bottom:8px}.join-row input{background:#0d1528;border:1px solid #334363;color:var(--text);border-radius:10px;padding:13px 14px;font:500 16px 'DM Mono',monospace;letter-spacing:.12em;outline:none;width:100%;text-transform:uppercase}.join-row input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #62e6d81c}.phone-preview{height:190px;border:1px solid #22304c;border-radius:12px;background:#0a101f;display:grid;place-items:center;margin-top:12px;overflow:hidden}.phone-screen{width:260px;height:155px;border-radius:11px;border:1px solid #35466b;background:linear-gradient(145deg,#152646,#0c1222);padding:10px 12px;position:relative;box-shadow:0 10px 35px #0007}.screen-top{font:10px 'DM Mono',monospace;color:#91a5cf}.screen-top span{float:right;color:var(--cyan)}.screen-copy{text-align:center;color:#586a8d;font-size:12px;padding-top:28px}.touch-pad{position:absolute;left:11px;right:11px;bottom:10px;display:flex;justify-content:space-between;align-items:center}.stick{width:40px;height:40px;border:1px solid #536990;border-radius:50%;position:relative}.stick b{position:absolute;width:14px;height:14px;background:#7f8fb6;border-radius:50%;left:12px;top:12px}.action-buttons{display:grid;grid-template-columns:repeat(2,25px);gap:4px}.action-buttons i{font:9px 'DM Mono';width:25px;height:25px;border-radius:50%;display:grid;place-items:center;border:1px solid #536990;color:#bcc9e4;font-style:normal}.notice{display:flex;gap:15px;align-items:flex-start;margin:22px 0 110px;border:1px solid #634d5b;background:#241a2a;border-radius:13px;padding:17px 19px;color:#ffcae5}.notice-icon{width:22px;height:22px;border-radius:50%;background:#ff8cc8;color:#251426;display:grid;place-items:center;font-weight:700}.notice strong{font-size:14px}.notice p{font-size:13px;color:#c39eb3;margin:5px 0 0;line-height:1.5}.guide-section{max-width:900px}.section-title h2{font-size:36px;letter-spacing:-.04em;margin:8px 0 23px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.guide-card{background:#11182b;border:1px solid #27314d;border-radius:13px;padding:20px}.guide-card span{color:var(--violet);font:500 11px 'DM Mono'}.guide-card h3{font-size:17px;margin:13px 0 7px}.guide-card p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}.compat{display:flex;align-items:center;gap:13px;margin-top:25px;font:11px 'DM Mono',monospace;color:#8390af}.compat-label{color:var(--cyan);text-transform:uppercase}.bar{height:4px;width:120px;background:#263450;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;width:78%;background:linear-gradient(90deg,var(--cyan),var(--violet))}footer{border-top:1px solid #202945;padding:26px clamp(22px,6vw,88px);display:flex;justify-content:space-between;color:#647293;font:11px 'DM Mono',monospace}@media(max-width:760px){.topbar{height:62px}.shell{padding-top:56px}.hero h1{font-size:53px}.lede{font-size:16px}.console-grid{grid-template-columns:1fr;margin-top:70px}.steps{grid-template-columns:1fr}.notice{margin-bottom:70px}.button-row{flex-direction:column}.button-row .btn{width:100%}footer{flex-direction:column;gap:10px}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 500px at 88% -10%,#252054 0%,transparent 65%),radial-gradient(700px 500px at -10% 42%,#122c4b 0%,transparent 70%),var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;min-height:100vh}.noise{position:fixed;inset:0;pointer-events:none;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}.topbar{height:72px;border-bottom:1px solid #202945;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(22px,6vw,88px);position:relative;z-index:1}.brand{display:flex;align-items:center;gap:11px;font-weight:600;letter-spacing:.02em}.brand-mark{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:linear-gradient(135deg,var(--cyan),#4e8dff);color:#081022;font:600 11px 'DM Mono',monospace}.pill{font:500 11px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.1em;border:1px solid #30405d;border-radius:99px;padding:8px 11px;color:#b8c5e3}.online i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);margin-right:7px}.shell{max-width:1150px;margin:auto;padding:90px clamp(22px,5vw,72px) 60px}.hero{max-width:730px}.eyebrow,.kicker{color:var(--cyan);font:500 11px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase}.hero h1{font-size:clamp(52px,8vw,92px);line-height:.98;letter-spacing:-.06em;margin:20px 0 28px;font-weight:600}.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),#9a98ff 70%,var(--pink));-webkit-background-clip:text;color:transparent}.lede{font-size:18px;line-height:1.65;color:var(--muted);max-width:630px}.hero-actions{display:flex;gap:12px;margin:30px 0 25px}.btn{font:600 14px 'Space Grotesk',sans-serif;border-radius:11px;padding:13px 19px;border:1px solid transparent;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}.primary{background:var(--cyan);color:#07131c}.secondary{background:#212c48;color:#dce5ff;border-color:#344363}.ghost{background:transparent;color:#dce5ff;border-color:#344363}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}.trust-row{display:flex;gap:20px;color:#7180a2;font:12px 'DM Mono',monospace;flex-wrap:wrap}.console-grid{display:grid;grid-template-columns:1.07fr .93fr;gap:18px;margin-top:100px}.panel{background:linear-gradient(145deg,rgba(22,32,56,.94),rgba(13,20,38,.92));border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 20px 70px #03071355}.panel-head{display:flex;justify-content:space-between;align-items:flex-start}.panel h2{margin:7px 0 0;font-size:25px;letter-spacing:-.03em}.step{font:500 12px 'DM Mono',monospace;color:#68799e;border:1px solid #33425f;border-radius:7px;padding:6px 8px}.muted{color:var(--muted);line-height:1.55;font-size:14px;margin:15px 0 22px}.room-box{border:1px dashed #3b4c6d;border-radius:13px;padding:16px 17px;display:flex;align-items:center;gap:14px;margin-bottom:15px;background:#0d1528}.room-label{font:11px 'DM Mono',monospace;color:#7786a7;text-transform:uppercase}.room-box strong{font:500 23px 'DM Mono',monospace;letter-spacing:.18em;color:var(--cyan);flex:1}.icon-btn{border:0;background:transparent;color:#8999be;font-size:19px;cursor:pointer}.button-row,.join-row{display:flex;gap:9px}.status{font:12px 'DM Mono',monospace;color:#8292b5;margin:16px 0 13px}.dot{display:inline-block;width:7px;height:7px;background:#66738c;border-radius:50%;margin-right:8px}.status.live{color:var(--cyan)}.status.live .dot{background:var(--cyan);box-shadow:0 0 9px var(--cyan)}.pending-joins{border:1px solid #3b4c6d;border-radius:11px;background:#0d1528;padding:12px;margin:0 0 14px}.pending-title{font:11px DM Mono,monospace;color:#7786a7;margin-bottom:8px}.pending-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #253454;font:12px DM Mono,monospace;color:#dce5ff}.pending-item:first-child{border-top:0}.pending-item button{font:600 12px Space Grotesk,sans-serif;border:0;border-radius:8px;background:var(--cyan);color:#07131c;padding:7px 10px;cursor:pointer}.remote-video{display:none;width:100%;height:100%;object-fit:contain;background:#080d18}.phone-preview.has-stream .remote-video{display:block}.phone-preview.has-stream .phone-screen{display:none}.preview{display:block;width:100%;aspect-ratio:16/9;background:#080d18;border-radius:11px;object-fit:contain;border:1px solid #202e4a;margin-top:10px}.field-label{font:11px 'DM Mono',monospace;color:#7887a9;display:block;margin-bottom:8px}.join-row input{background:#0d1528;border:1px solid #334363;color:var(--text);border-radius:10px;padding:13px 14px;font:500 16px 'DM Mono',monospace;letter-spacing:.12em;outline:none;width:100%;text-transform:uppercase}.join-row input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #62e6d81c}.phone-preview{height:190px;border:1px solid #22304c;border-radius:12px;background:#0a101f;display:grid;place-items:center;margin-top:12px;overflow:hidden}.phone-screen{width:260px;height:155px;border-radius:11px;border:1px solid #35466b;background:linear-gradient(145deg,#152646,#0c1222);padding:10px 12px;position:relative;box-shadow:0 10px 35px #0007}.screen-top{font:10px 'DM Mono',monospace;color:#91a5cf}.screen-top span{float:right;color:var(--cyan)}.screen-copy{text-align:center;color:#586a8d;font-size:12px;padding-top:28px}.touch-pad{position:absolute;left:11px;right:11px;bottom:10px;display:flex;justify-content:space-between;align-items:center}.stick{width:40px;height:40px;border:1px solid #536990;border-radius:50%;position:relative}.stick b{position:absolute;width:14px;height:14px;background:#7f8fb6;border-radius:50%;left:12px;top:12px}.action-buttons{display:grid;grid-template-columns:repeat(2,25px);gap:4px}.action-buttons i{font:9px 'DM Mono';width:25px;height:25px;border-radius:50%;display:grid;place-items:center;border:1px solid #536990;color:#bcc9e4;font-style:normal}.notice{display:flex;gap:15px;align-items:flex-start;margin:22px 0 110px;border:1px solid #634d5b;background:#241a2a;border-radius:13px;padding:17px 19px;color:#ffcae5}.notice-icon{width:22px;height:22px;border-radius:50%;background:#ff8cc8;color:#251426;display:grid;place-items:center;font-weight:700}.notice strong{font-size:14px}.notice p{font-size:13px;color:#c39eb3;margin:5px 0 0;line-height:1.5}.guide-section{max-width:900px}.section-title h2{font-size:36px;letter-spacing:-.04em;margin:8px 0 23px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.guide-card{background:#11182b;border:1px solid #27314d;border-radius:13px;padding:20px}.guide-card span{color:var(--violet);font:500 11px 'DM Mono'}.guide-card h3{font-size:17px;margin:13px 0 7px}.guide-card p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}.compat{display:flex;align-items:center;gap:13px;margin-top:25px;font:11px 'DM Mono',monospace;color:#8390af}.compat-label{color:var(--cyan);text-transform:uppercase}.bar{height:4px;width:120px;background:#263450;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;width:78%;background:linear-gradient(90deg,var(--cyan),var(--violet))}footer{border-top:1px solid #202945;padding:26px clamp(22px,6vw,88px);display:flex;justify-content:space-between;color:#647293;font:11px 'DM Mono',monospace}@media(max-width:760px){.topbar{height:62px}.shell{padding-top:56px}.hero h1{font-size:53px}.lede{font-size:16px}.console-grid{grid-template-columns:1fr;margin-top:70px}.steps{grid-template-columns:1fr}.notice{margin-bottom:70px}.button-row{flex-direction:column}.button-row .btn{width:100%}footer{flex-direction:column;gap:10px}}
 
 </style>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
   <div class="noise"></div>
@@ -23,7 +24,7 @@
     <section class="hero">
       <div class="eyebrow">PC → Android · 合法串流</div>
       <h1>让朋友用手机<br /><em>加入你的游戏。</em></h1>
-      <p class="lede">电脑端负责运行 Steam 游戏，安卓端负责显示画面和触控。先用这个页面测试画面采集，再用 Steam Remote Play Together 完成真正的异地联机。</p>
+      <p class="lede">电脑端负责运行 Steam 游戏，安卓端可通过浏览器加入。房间确认和画面传输使用 PeerJS/WebRTC；复杂网络仍建议用 Steam Remote Play Together 或 Steam Link。</p>
       <div class="hero-actions">
         <button class="btn primary" data-scroll="console">开始设置 <span>↓</span></button>
         <button class="btn ghost" data-scroll="guide">查看步骤</button>
@@ -37,6 +38,7 @@
         <p class="muted">在运行 Steam 的电脑上打开，选择游戏窗口后开始采集画面。</p>
         <div class="room-box"><span class="room-label">房间码</span><strong id="roomCode">------</strong><button id="copyRoom" class="icon-btn" title="复制房间码">⧉</button></div>
         <div class="button-row"><button id="createRoom" class="btn primary">创建房间</button><button id="capture" class="btn secondary" disabled>选择游戏画面</button></div>
+        <div id="pendingJoins" class="pending-joins" hidden><div class="pending-title">待确认的手机</div><div id="pendingList"></div></div>
         <div id="hostStatus" class="status"><span class="dot"></span> 等待创建房间</div>
         <video id="preview" class="preview" autoplay muted playsinline></video>
       </article>
@@ -47,11 +49,11 @@
         <label class="field-label" for="joinCode">输入房间码</label>
         <div class="join-row"><input id="joinCode" maxlength="6" placeholder="例如 A7K2Q9" autocomplete="off" /><button id="join" class="btn primary">加入</button></div>
         <div id="joinStatus" class="status"><span class="dot"></span> 尚未加入房间</div>
-        <div class="phone-preview"><div class="phone-screen"><div class="screen-top">Touch Stream <span>●</span></div><div class="screen-copy">等待主机画面…</div><div class="touch-pad"><div class="stick"><b></b></div><div class="action-buttons"><i>A</i><i>B</i><i>X</i><i>Y</i></div></div></div></div>
+        <div id="phonePreview" class="phone-preview"><video id="remoteVideo" class="remote-video" autoplay playsinline></video><div class="phone-screen"><div class="screen-top">Touch Stream <span>●</span></div><div class="screen-copy">等待主机画面…</div><div class="touch-pad"><div class="stick"><b></b></div><div class="action-buttons"><i>A</i><i>B</i><i>X</i><i>Y</i></div></div></div></div>
       </article>
     </section>
 
-    <section class="notice"><div class="notice-icon">!</div><div><strong>这不是破解工具</strong><p>网页不会绕过 Steam 购买、授权或 DRM。《双人成行》需要在你的 Steam 账号上合法运行。</p></div></section>
+    <section class="notice"><div class="notice-icon">!</div><div><strong>这不是破解工具</strong><p>网页不会绕过 Steam 购买、授权或 DRM。《双人成行》需要在你的 Steam 账号上合法运行。网页可以传输画面与控制信号，但浏览器不能直接把信号注入 Steam 游戏；正式游玩请用 Steam Link。</p></div></section>
 
     <section id="guide" class="guide-section">
       <div class="section-title"><span class="kicker">推荐流程</span><h2>真正开始玩</h2></div>
@@ -64,20 +66,174 @@
     </section>
   </main>
 
-  <footer><span>Touch Stream · 触屏串流原型</span><span>当前版本：网页演示</span></footer>
+  <footer><span>Touch Stream · 触屏串流原型</span><span>当前版本：WebRTC 房间测试</span></footer>
   <script>
 const $ = (s) => document.querySelector(s);
-let stream = null;
+const PEER_OPTIONS = {
+  debug: 1,
+  config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
+};
+let hostPeer = null;
+let hostStream = null;
+let joinPeer = null;
+let joinConn = null;
+const pending = new Map();
+const accepted = new Map();
+const calls = new Map();
+
 const makeCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
-const status = (el, text, live = false) => { el.innerHTML = `<span class="dot"></span> ${text}`; el.classList.toggle('live', live); };
+const status = (el, text, live = false) => {
+  el.innerHTML = '<span class="dot"></span> ' + text;
+  el.classList.toggle('live', live);
+};
+const peerError = (el, err) => {
+  const msg = err?.type === 'unavailable-id' ? '房间码已被占用，请重新创建' :
+    err?.type === 'peer-unavailable' ? '找不到房间，请确认主机仍在线' :
+    '连接失败，请刷新后重试';
+  status(el, msg);
+};
+const renderPending = () => {
+  const box = $('#pendingJoins');
+  const list = $('#pendingList');
+  list.textContent = '';
+  box.hidden = pending.size === 0;
+  for (const [id, conn] of pending) {
+    const row = document.createElement('div');
+    row.className = 'pending-item';
+    const label = document.createElement('span');
+    label.textContent = '手机 ' + id.slice(0, 8);
+    const btn = document.createElement('button');
+    btn.textContent = '允许加入';
+    btn.addEventListener('click', () => acceptJoin(id));
+    row.append(label, btn);
+    list.append(row);
+  }
+};
+const sendVideo = (id) => {
+  if (!hostPeer || !hostStream) return;
+  const old = calls.get(id);
+  old?.close();
+  const call = hostPeer.call(id, hostStream);
+  if (call) calls.set(id, call);
+};
+const acceptJoin = (id) => {
+  const conn = pending.get(id);
+  if (!conn) return;
+  pending.delete(id);
+  accepted.set(id, conn);
+  renderPending();
+  try { conn.send({ type: 'accepted' }); } catch {}
+  status($('#hostStatus'), '已允许手机加入' + (hostStream ? '，正在发送画面' : '，等待选择游戏画面'), true);
+  sendVideo(id);
+};
+const removeConn = (id) => {
+  pending.delete(id);
+  accepted.delete(id);
+  calls.get(id)?.close();
+  calls.delete(id);
+  renderPending();
+};
 
 document.querySelectorAll('[data-scroll]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.scroll)?.scrollIntoView({behavior:'smooth'})));
-$('#createRoom').addEventListener('click', () => { $('#roomCode').textContent = makeCode(); $('#capture').disabled = false; status($('#hostStatus'), '房间已创建，选择游戏画面', true); });
-$('#copyRoom').addEventListener('click', async () => { const code = $('#roomCode').textContent; if (code !== '------') { await navigator.clipboard?.writeText(code); status($('#hostStatus'), '房间码已复制，发给朋友', true); } });
-$('#capture').addEventListener('click', async () => { try { stream = await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30}, audio:true}); $('#preview').srcObject = stream; status($('#hostStatus'), '正在采集画面；跨设备连接请用 Steam Link', true); stream.getVideoTracks()[0].addEventListener('ended', () => status($('#hostStatus'), '画面采集已停止')); } catch { status($('#hostStatus'), '你取消了屏幕共享'); } });
-$('#join').addEventListener('click', () => { const code = $('#joinCode').value.trim().toUpperCase(); if (!code) return status($('#joinStatus'), '请先输入房间码'); status($('#joinStatus'), `已提交 ${code}，等待主机确认`, true); });
-$('#joinCode').addEventListener('input', e => e.target.value = e.target.value.replace(/[^A-Z0-9]/g, '').slice(0,6));
 
+$('#createRoom').addEventListener('click', () => {
+  hostPeer?.destroy();
+  pending.clear(); accepted.clear(); calls.clear(); renderPending();
+  const code = makeCode();
+  $('#roomCode').textContent = code;
+  hostPeer = new Peer(code, PEER_OPTIONS);
+  status($('#hostStatus'), '正在连接房间服务…');
+  hostPeer.on('open', () => {
+    $('#capture').disabled = false;
+    status($('#hostStatus'), '房间已创建，等待手机加入；收到申请后请点“允许加入”', true);
+  });
+  hostPeer.on('connection', conn => {
+    conn.on('open', () => {
+      pending.set(conn.peer, conn);
+      renderPending();
+      status($('#hostStatus'), '收到手机加入申请，请确认', true);
+    });
+    conn.on('data', msg => {
+      if (msg?.type === 'join') {
+        pending.set(conn.peer, conn);
+        renderPending();
+        status($('#hostStatus'), '收到手机加入申请，请确认', true);
+      }
+      if (msg?.type === 'input') {
+        status($('#hostStatus'), '收到手机控制信号；网页不能直接注入 Steam 按键', true);
+      }
+    });
+    conn.on('close', () => removeConn(conn.peer));
+    conn.on('error', () => removeConn(conn.peer));
+  });
+  hostPeer.on('error', err => peerError($('#hostStatus'), err));
+});
+
+$('#copyRoom').addEventListener('click', async () => {
+  const code = $('#roomCode').textContent;
+  if (code === '------') return;
+  try {
+    await navigator.clipboard?.writeText(code);
+    status($('#hostStatus'), '房间码已复制，发给朋友', true);
+  } catch {
+    status($('#hostStatus'), '房间码：' + code, true);
+  }
+});
+
+$('#capture').addEventListener('click', async () => {
+  try {
+    hostStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true });
+    $('#preview').srcObject = hostStream;
+    status($('#hostStatus'), accepted.size ? '正在发送游戏画面' : '正在采集画面，等待手机确认', true);
+    for (const id of accepted.keys()) sendVideo(id);
+    hostStream.getVideoTracks()[0].addEventListener('ended', () => {
+      hostStream = null;
+      status($('#hostStatus'), '画面采集已停止');
+    });
+  } catch {
+    status($('#hostStatus'), '你取消了屏幕共享');
+  }
+});
+
+$('#join').addEventListener('click', () => {
+  const code = $('#joinCode').value.trim().toUpperCase();
+  if (!code) return status($('#joinStatus'), '请先输入房间码');
+  joinPeer?.destroy();
+  joinPeer = new Peer(PEER_OPTIONS);
+  status($('#joinStatus'), '正在连接房间…');
+  joinPeer.on('open', () => {
+    joinConn = joinPeer.connect(code, { reliable: true });
+    joinConn.on('open', () => {
+      joinConn.send({ type: 'join' });
+      status($('#joinStatus'), '已提交申请，等待主机点击“允许加入”', true);
+    });
+    joinConn.on('data', msg => {
+      if (msg?.type === 'accepted') status($('#joinStatus'), '主机已确认，等待画面…', true);
+    });
+    joinConn.on('close', () => status($('#joinStatus'), '主机已断开'));
+    joinConn.on('error', () => status($('#joinStatus'), '加入失败，请确认房间码正确'));
+  });
+  joinPeer.on('call', call => {
+    call.answer();
+    call.on('stream', remote => {
+      $('#remoteVideo').srcObject = remote;
+      $('#phonePreview').classList.add('has-stream');
+      status($('#joinStatus'), '已连接主机画面', true);
+    });
+    call.on('close', () => $('#phonePreview').classList.remove('has-stream'));
+  });
+  joinPeer.on('error', err => peerError($('#joinStatus'), err));
+});
+
+document.querySelectorAll('.action-buttons i').forEach(btn => {
+  const send = action => {
+    if (joinConn?.open) joinConn.send({ type: 'input', key: btn.textContent, action });
+  };
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); send('down'); });
+  btn.addEventListener('pointerup', e => { e.preventDefault(); send('up'); });
+  btn.addEventListener('pointercancel', e => { e.preventDefault(); send('up'); });
+});
+$('#joinCode').addEventListener('input', e => e.target.value = e.target.value.replace(/[^A-Z0-9]/g, '').slice(0, 6));
 </script>
 </body>
 </html>
