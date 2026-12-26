@@ -163,6 +163,10 @@ const startHostPeer = async id => {
   pc.onicecandidate = event => {
     if (event.candidate) hostSignal({ type: 'signal', to: id, data: { kind: 'ice', candidate: event.candidate } });
   };
+  const controls = pc.createDataChannel('controls');
+  controls.onmessage = () => {
+    status($('#hostStatus'), '收到手机控制信号；vJoy 桥接器尚未接入页面', true);
+  };
   pc.ondatachannel = event => {
     event.channel.onmessage = () => {
       status($('#hostStatus'), '收到手机控制信号；vJoy 桥接器尚未接入页面', true);
