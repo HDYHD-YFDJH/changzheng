@@ -23,7 +23,7 @@
     <section class="hero">
       <div class="eyebrow">PC → Android · 合法串流</div>
       <h1>让朋友用手机<br /><em>加入你的游戏。</em></h1>
-      <p class="lede">电脑端负责运行 Steam 游戏，安卓端可通过浏览器加入。房间确认和画面传输使用 PeerJS/WebRTC；本页使用 STUN 尝试直连；复杂 NAT 需要自备 TURN 中继，正式游玩仍建议 Steam Remote Play Together 或 Steam Link。</p>
+      <p class="lede">电脑端负责运行 Steam 游戏，安卓端可通过浏览器加入。房间确认使用 Railway WebSocket 信令，画面通过 WebRTC P2P 传输；本页使用 STUN 尝试直连，复杂 NAT 需要自备 TURN 中继，正式游玩仍建议 Steam Remote Play Together 或 Steam Link。</p>
       <div class="hero-actions">
         <button class="btn primary" data-scroll="console">开始设置 <span>↓</span></button>
         <button class="btn ghost" data-scroll="guide">查看步骤</button>
