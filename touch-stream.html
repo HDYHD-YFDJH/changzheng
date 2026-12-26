@@ -472,6 +472,40 @@ document.querySelectorAll('.action-buttons i').forEach(btn => {
   btn.addEventListener('pointerup', e => { e.preventDefault(); sendInput('up'); });
   btn.addEventListener('pointercancel', e => { e.preventDefault(); sendInput('up'); });
 });
+
+const bindTouchStick = stick => {
+  const knob = stick.querySelector('b');
+  const sendAxis = (x, y) => {
+    if (joinControls?.readyState !== 'open') return;
+    joinControls.send(JSON.stringify({ type: 'input', axis: 'leftX', value: x }));
+    joinControls.send(JSON.stringify({ type: 'input', axis: 'leftY', value: y }));
+  };
+  const move = event => {
+    const rect = stick.getBoundingClientRect();
+    const radius = rect.width / 2;
+    const max = radius - (knob.offsetWidth / 2);
+    const x = Math.max(-1, Math.min(1, (event.clientX - (rect.left + radius)) / max));
+    const y = Math.max(-1, Math.min(1, (event.clientY - (rect.top + radius)) / max));
+    knob.style.transform = 'translate(' + (x * max) + 'px,' + (y * max) + 'px)';
+    sendAxis(x, -y);
+  };
+  const reset = event => {
+    event.preventDefault();
+    knob.style.transform = 'translate(0,0)';
+    sendAxis(0, 0);
+  };
+  stick.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    stick.setPointerCapture?.(event.pointerId);
+    move(event);
+  });
+  stick.addEventListener('pointermove', event => {
+    if (event.buttons) { event.preventDefault(); move(event); }
+  });
+  stick.addEventListener('pointerup', reset);
+  stick.addEventListener('pointercancel', reset);
+};
+document.querySelectorAll('.stick').forEach(bindTouchStick);
 $('#joinCode').addEventListener('input', e => e.target.value = e.target.value.replace(/[^A-Z0-9]/g, '').slice(0, 6));
 </script>
 </body>
