@@ -240,8 +240,15 @@ const startHostPeer = async id => {
     if (event.candidate) hostSignal({ type: 'signal', to: id, data: { kind: 'ice', candidate: event.candidate } });
   };
   const controls = pc.createDataChannel('controls');
-  controls.onmessage = () => {
-    status($('#hostStatus'), '收到手机控制信号；vJoy 桥接器尚未接入页面', true);
+  controls.onmessage = event => {
+    const input = parse(event.data);
+    const payload = normaliseBridgeInput(input);
+    if (payload) {
+      postBridgeInput(input);
+      status($('#hostStatus'), '收到手机控制信号，正在发送到本机桥接器', true);
+    } else if (input?.type === 'input') {
+      bridgeStatus('vJoy 桥接：收到不支持的输入', 'error');
+    }
   };
   pc.ondatachannel = event => {
     event.channel.onmessage = event => {
