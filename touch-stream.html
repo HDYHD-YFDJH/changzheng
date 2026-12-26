@@ -87,7 +87,15 @@ const accepted = new Set();
 const hostPcs = new Map();
 const BRIDGE_URL = 'http://127.0.0.1:8765/input';
 const BRIDGE_BUTTONS = new Set(['A', 'B', 'X', 'Y', 'LB', 'RB', 'START', 'SELECT']);
-const BRIDGE_AXES = new Set(['LEFTX', 'LEFTY', 'RIGHTX', 'RIGHTY', 'LT', 'RT', 'DPADX', 'DPADY']);
+const BRIDGE_AXES = new Map([
+  ['LEFTX', 'leftX'], ['LEFT_X', 'leftX'],
+  ['LEFTY', 'leftY'], ['LEFT_Y', 'leftY'],
+  ['RIGHTX', 'rightX'], ['RIGHT_X', 'rightX'],
+  ['RIGHTY', 'rightY'], ['RIGHT_Y', 'rightY'],
+  ['LT', 'lt'], ['RT', 'rt'],
+  ['DPADX', 'dpadX'], ['DPAD_X', 'dpadX'],
+  ['DPADY', 'dpadY'], ['DPAD_Y', 'dpadY']
+]);
 
 const makeCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 const status = (el, text, live = false) => {
@@ -129,8 +137,9 @@ const normaliseBridgeInput = msg => {
   if (typeof msg.axis === 'string') {
     const axis = msg.axis.trim().toUpperCase();
     const value = Number(msg.value);
-    if (!BRIDGE_AXES.has(axis) || !Number.isFinite(value)) return null;
-    return { type: 'input', axis, value: Math.max(-1, Math.min(1, value)) };
+    const canonicalAxis = BRIDGE_AXES.get(axis);
+    if (!canonicalAxis || !Number.isFinite(value)) return null;
+    return { type: 'input', axis: canonicalAxis, value: Math.max(-1, Math.min(1, value)) };
   }
   return null;
 };
