@@ -1,0 +1,16 @@
+Touch Stream vJoy 桥接器
+
+1. 以管理员身份打开 PowerShell。
+2. 运行：
+   powershell -ExecutionPolicy Bypass -File .\vjoy-bridge.ps1
+3. 看到 “vJoy bridge listening on http://127.0.0.1:8765” 才算启动。
+4. 电脑端串流主机页收到手机输入后，会把按键发到 vJoy Device 1。
+
+映射：
+A=1, B=2, X=3, Y=4, LB=5, RB=6, START=7, SELECT=8。
+左右摇杆映射到 vJoy 的 X/Y 和 Rx/Ry。
+
+注意：
+- 这是本机输入桥接器，不是公网服务器。
+- 手机、网页、主机的 WebRTC/信令仍必须先连接。
+- 《双人成行》是否把 vJoy 识别为第二个玩家手柄，取决于游戏输入设置。
