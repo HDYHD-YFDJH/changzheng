@@ -96,6 +96,7 @@ const BRIDGE_AXES = new Map([
   ['DPADX', 'dpadX'], ['DPAD_X', 'dpadX'],
   ['DPADY', 'dpadY'], ['DPAD_Y', 'dpadY']
 ]);
+const bridgeAxisState = { leftX: 0, leftY: 0, rightX: 0, rightY: 0 };
 
 const makeCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 const status = (el, text, live = false) => {
@@ -131,15 +132,26 @@ const normaliseBridgeInput = msg => {
   if (typeof msg.key === 'string') {
     const key = msg.key.trim().toUpperCase();
     if (!BRIDGE_BUTTONS.has(key)) return null;
-    const action = msg.action === 'up' ? 'up' : 'down';
-    return { type: 'input', key, action };
+    const pressed = msg.action !== 'up';
+    return { type: 'button', button: key, pressed };
   }
   if (typeof msg.axis === 'string') {
     const axis = msg.axis.trim().toUpperCase();
     const value = Number(msg.value);
     const canonicalAxis = BRIDGE_AXES.get(axis);
     if (!canonicalAxis || !Number.isFinite(value)) return null;
-    return { type: 'input', axis: canonicalAxis, value: Math.max(-1, Math.min(1, value)) };
+    const clamped = Math.max(-1, Math.min(1, value));
+    if (canonicalAxis in bridgeAxisState) {
+      bridgeAxisState[canonicalAxis] = clamped;
+      const side = canonicalAxis.startsWith('left') ? 'left' : 'right';
+      return {
+        type: 'axis',
+        axis: side,
+        x: side === 'left' ? bridgeAxisState.leftX : bridgeAxisState.rightX,
+        y: side === 'left' ? bridgeAxisState.leftY : bridgeAxisState.rightY
+      };
+    }
+    return { type: 'axis', axis: canonicalAxis, value: clamped };
   }
   return null;
 };
