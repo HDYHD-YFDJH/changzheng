@@ -293,6 +293,7 @@ const createJoinPeer = () => {
     const remote = event.streams[0] || new MediaStream([event.track]);
     $('#remoteVideo').srcObject = remote;
     $('#phonePreview').classList.add('has-stream');
+    $('#remoteVideo').play().catch(() => status($('#joinStatus'), '已连接画面，点击视频以播放声音', true));
     status($('#joinStatus'), '已连接主机画面', true);
   };
   joinPc.ondatachannel = event => {
