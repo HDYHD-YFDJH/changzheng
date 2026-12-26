@@ -150,6 +150,8 @@ const postBridgeInput = async msg => {
     return;
   }
   bridgeStatus('vJoy 桥接：正在连接本机 127.0.0.1:8765…');
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3000);
   try {
     // 固定的 localhost 地址，不接受远程 URL；text/plain 可避免简单 JSON POST 的预检。
     const response = await fetch(BRIDGE_URL, {
@@ -157,12 +159,15 @@ const postBridgeInput = async msg => {
       mode: 'cors',
       cache: 'no-store',
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: controller.signal
     });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     bridgeStatus('vJoy 桥接：已连接，输入已发送', 'ok');
   } catch {
     bridgeStatus('vJoy 桥接失败：请启动本机桥接器 127.0.0.1:8765，并允许网页跨源请求', 'error');
+  } finally {
+    clearTimeout(timeout);
   }
 };
 const renderPending = () => {
