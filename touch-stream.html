@@ -1,6 +1,17 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  <script>
+  // Android WebView may reuse a cached HTML document. Add a one-time cache
+  // buster on each fresh navigation so the online page is revalidated.
+  (() => {
+    if (!/Android/i.test(navigator.userAgent)) return;
+    const url = new URL(location.href);
+    if (url.searchParams.has('tsv')) return;
+    url.searchParams.set('tsv', String(Date.now()));
+    location.replace(url.href);
+  })();
+  </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0b1020" />
