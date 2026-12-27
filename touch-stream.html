@@ -580,11 +580,11 @@ $('#join').addEventListener('click', () => {
     const msg = parse(event.data);
     if (!msg) return;
     if (msg.type === 'waiting') {
-      status($('#joinStatus'), '已提交申请，等待主机点击“允许加入”', true);
+      status($('#joinStatus'), '已提交申请，正在自动接入主机', true);
     } else if (msg.type === 'accepted') {
       await ensureCloudTurn();
       createJoinPeer();
-      status($('#joinStatus'), '主机已确认，等待画面…', true);
+      status($('#joinStatus'), '已自动接入主机，等待画面…', true);
     } else if (msg.type === 'signal') {
       await handleJoinSignal(msg.data);
     } else if (msg.type === 'host-left') {
