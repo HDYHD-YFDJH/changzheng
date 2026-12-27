@@ -13,6 +13,12 @@
 
 .join-modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(3,7,19,.78);backdrop-filter:blur(8px)}
 .join-modal[hidden]{display:none}.join-dialog{width:min(92vw,460px);padding:30px;border:1px solid #526b9d;border-radius:20px;background:linear-gradient(145deg,#182641,#0d1528);box-shadow:0 25px 90px #000b;text-align:center}.join-dialog h2{margin:0 0 12px;font-size:28px}.join-dialog p{color:#aebcda;line-height:1.6;margin:0 0 24px}.join-dialog-actions{display:flex;gap:12px;justify-content:center}.join-dialog-actions button{min-width:130px}
+.phone-preview:fullscreen{width:100vw;height:100vh;margin:0;background:#000}
+.phone-preview.has-stream .stick{width:86px;height:86px;background:#121b3299}
+.phone-preview.has-stream .stick b{left:calc(50% - 7px);top:calc(50% - 7px);background:#62e6d8}
+.phone-preview.has-stream .action-buttons{grid-template-columns:repeat(2,48px);gap:6px}
+.phone-preview.has-stream .action-buttons i{width:48px;height:48px;font:700 17px system-ui;color:white;background:#152646aa;touch-action:none;user-select:none}
+.action-buttons i:active{background:#207775!important}
 </style>
 </head>
 <body>
@@ -37,7 +43,7 @@
     <section class="hero">
       <div class="eyebrow">PC → Android · 合法串流</div>
       <h1>让朋友用手机<br /><em>加入你的游戏。</em></h1>
-      <p class="lede">电脑端负责运行 Steam 游戏，安卓端可通过浏览器加入。房间确认使用 Railway WebSocket 信令，画面通过 WebRTC P2P 传输；本页使用 STUN 尝试直连，复杂 NAT 需要自备 TURN 中继，正式游玩仍建议 Steam Remote Play Together 或 Steam Link。</p>
+      <p class="lede">电脑端负责运行 Steam 游戏，安卓端可通过浏览器加入。房间确认使用 Railway WebSocket 信令，画面通过 WebRTC P2P 传输；可通过房间码直接连接，或使用电脑生成的限时家庭中继邀请链接。</p>
       <div class="hero-actions">
         <button class="btn primary" data-scroll="console">开始设置 <span>↓</span></button>
         <button class="btn ghost" data-scroll="guide">查看步骤</button>
@@ -45,6 +51,7 @@
       <div class="trust-row"><span>✓ 不修改游戏文件</span><span>✓ 不绕过 Steam 授权</span><span>✓ 手机可用</span></div>
     </section>
 
+    <p class="muted" id="turnInfo">默认直连 · 使用家庭中继请从电脑启动文件打开</p>
     <section id="console" class="console-grid">
       <article class="panel host-panel">
         <div class="panel-head"><div><span class="kicker">HOST / 电脑端</span><h2>创建串流房间</h2></div><span class="step">01</span></div>
@@ -86,19 +93,24 @@ const $ = (s) => document.querySelector(s);
 const DEFAULT_SIGNAL_URL = 'wss://touch-stream-signaling-production.up.railway.app/ws';
 window.TOUCH_STREAM_SIGNAL_URL = window.TOUCH_STREAM_SIGNAL_URL || DEFAULT_SIGNAL_URL;
 const signalUrl = new URLSearchParams(location.search).get('signal') || window.TOUCH_STREAM_SIGNAL_URL;
-const RTC_CONFIG = {
-  iceServers: [
-    { urls: 'stun:stun.l.google.com:19302' },
-    {
-      urls: [
-        'turn:[2409:8a00:3121:f9d0:a00:27ff:fe68:a113]:3478?transport=udp',
-        'turn:[2409:8a00:3121:f9d0:a00:27ff:fe68:a113]:3478?transport=tcp'
-      ],
-      username: 'touchstream',
-      credential: 'TSturn2026Xq7'
-    }
-  ]
-};
+const invite = new URLSearchParams(location.hash.slice(1));
+const RTC_CONFIG = { iceServers:[{urls:'stun:stun.l.google.com:19302'}] };
+const addr=invite.get('ip'), user=invite.get('u'), token=invite.get('k');
+let privateTurn=false;
+if (token) {
+  history.replaceState(null,'',location.pathname+location.search);
+  if (/^[23][0-9a-f:]{5,38}$/i.test(addr) && /^\d+:ts$/.test(user) && Number(user.split(':')[0])*1000>Date.now() && signalUrl===DEFAULT_SIGNAL_URL) {
+    try {
+      new URL('https://['+addr+']/');
+      RTC_CONFIG.iceServers=[{urls:['udp','tcp'].map(t=>'turn:['+addr+']:3478?transport='+t),username:user,credential:token}];
+      RTC_CONFIG.iceTransportPolicy='relay';
+      privateTurn=true;
+      $('#joinCode').value=invite.get('room')||'';
+      if(invite.has('room')) $('.join-panel').scrollIntoView();
+    } catch {}
+  }
+  $('#turnInfo').textContent=privateTurn?'家庭中继模式 · '+new Date(Number(user.split(':')[0])*1000).toLocaleString()+' 到期':'中继邀请已过期或无效，请重新生成';
+}
 let hostSocket = null;
 let hostStream = null;
 let joinSocket = null;
@@ -274,6 +286,7 @@ const startHostPeer = async id => {
   if (!hostStream || !accepted.has(id)) return;
   closeHostPeer(id);
   const pc = new RTCPeerConnection(RTC_CONFIG);
+  pc.earlyIce=[];
   hostPcs.set(id, pc);
   hostStream.getTracks().forEach(track => pc.addTrack(track, hostStream));
   pc.onicecandidate = event => {
@@ -318,7 +331,11 @@ const handleHostSignal = async (id, data) => {
   const pc = hostPcs.get(id);
   if (!pc || !data) return;
   try {
-    if (data.kind === 'answer') await pc.setRemoteDescription(data.sdp);
+    if (data.kind === 'answer') {
+      await pc.setRemoteDescription(data.sdp);
+      for(const ice of pc.earlyIce.splice(0)) await pc.addIceCandidate(ice);
+    }
+    if(data.kind==='ice' && data.candidate && !pc.remoteDescription) {pc.earlyIce.push(data.candidate);return;}
     if (data.kind === 'ice' && data.candidate) await pc.addIceCandidate(data.candidate);
   } catch {
     status($('#hostStatus'), '收到无效的 WebRTC 信令');
@@ -360,6 +377,7 @@ $('#createRoom').addEventListener('click', () => {
     if (!msg) return;
     if (msg.type === 'created') {
       $('#capture').disabled = false;
+      if(privateTurn) $('#copyRoom').textContent='复制邀请链接';
       status($('#hostStatus'), '房间已创建，等待手机加入；收到申请后请点“允许加入”', true);
     } else if (msg.type === 'join-request') {
       pending.set(msg.clientId, true);
@@ -389,8 +407,11 @@ $('#copyRoom').addEventListener('click', async () => {
   const code = $('#roomCode').textContent;
   if (code === '------') return;
   try {
-    await navigator.clipboard?.writeText(code);
-    status($('#hostStatus'), '房间码已复制，发给朋友', true);
+    const url=new URL(location.pathname,location.origin);
+    invite.set('room',code);
+    url.hash=invite.toString();
+    await navigator.clipboard.writeText(privateTurn?url.href:code);
+    status($('#hostStatus'), privateTurn?'邀请链接已复制，仅私发给朋友':'房间码已复制，发给朋友', true);
   } catch {
     status($('#hostStatus'), '房间码：' + code, true);
   }
@@ -417,8 +438,8 @@ $('#capture').addEventListener('click', async () => {
 const enterPhoneFullscreen = async () => {
   const video = $('#remoteVideo');
   try {
-    if (video.requestFullscreen) await video.requestFullscreen();
-    else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+    video.play().catch(()=>{});
+    if(!document.fullscreenElement) await $('#phonePreview').requestFullscreen();
   } catch {
     status($('#joinStatus'), '已连接画面，点击视频进入全屏', true);
   }
@@ -441,7 +462,12 @@ const createJoinPeer = () => {
     enterPhoneFullscreen();
   };
   joinPc.ondatachannel = event => {
-    if (event.channel.label === 'controls') joinControls = event.channel;
+    if(event.channel.label==='controls'){
+      joinControls=event.channel;
+      const ready=()=>status($('#joinStatus'), privateTurn?'家庭中继已连接 · 手柄就绪，点画面全屏':'手柄就绪，点画面全屏',true);
+      joinControls.onopen=ready;
+      if(joinControls.readyState==='open') ready();
+    }
   };
   joinPc.onconnectionstatechange = () => {
     if (joinPc.connectionState === 'failed' || joinPc.connectionState === 'closed') {
@@ -522,7 +548,7 @@ document.querySelectorAll('.action-buttons i').forEach(btn => {
       joinControls.send(JSON.stringify({ type: 'input', key: btn.textContent, action }));
     }
   };
-  btn.addEventListener('pointerdown', e => { e.preventDefault(); sendInput('down'); });
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.setPointerCapture(e.pointerId); sendInput('down'); });
   btn.addEventListener('pointerup', e => { e.preventDefault(); sendInput('up'); });
   btn.addEventListener('pointercancel', e => { e.preventDefault(); sendInput('up'); });
 });
@@ -566,3 +592,4 @@ $('#joinCode').addEventListener('input', e => e.target.value = e.target.value.re
 </script>
 </body>
 </html>
+
