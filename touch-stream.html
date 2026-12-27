@@ -57,7 +57,7 @@
         <div class="panel-head"><div><span class="kicker">HOST / 电脑端</span><h2>创建串流房间</h2></div><span class="step">01</span></div>
         <p class="muted">在运行 Steam 的电脑上打开，选择游戏窗口后开始采集画面。</p>
         <div class="room-box"><span class="room-label">房间码</span><strong id="roomCode">------</strong><button id="copyRoom" class="icon-btn" title="复制房间码">⧉</button></div>
-        <div class="button-row"><button id="createRoom" class="btn primary">创建房间</button><button id="capture" class="btn secondary" disabled>选择游戏画面</button><select id="qualityPreset" class="quality-select" aria-label="串流画质"><option value="low" selected>低延迟 540p / 15fps</option><option value="balanced">平衡 720p / 20fps</option></select></div>
+        <div class="button-row"><button id="createRoom" class="btn primary">创建房间</button><button id="capture" class="btn secondary" disabled>选择游戏画面</button><select id="qualityPreset" class="quality-select" aria-label="串流画质"><option value="low" selected>低延迟 540p / 30fps</option><option value="balanced">平衡 720p / 30fps</option></select></div>
         <div id="pendingJoins" class="pending-joins" hidden><div class="pending-title">待确认的手机</div><div id="pendingList"></div></div>
         <div id="hostStatus" class="status"><span class="dot"></span> 等待创建房间</div>
         <button id="hostMic" class="btn ghost mic-btn" type="button">主机麦克风：关闭（点击授权）</button>
@@ -495,8 +495,8 @@ $('#copyRoom').addEventListener('click', async () => {
 $('#capture').addEventListener('click', async () => {
   try {
     const preset = $('#qualityPreset')?.value === 'balanced'
-      ? { width: { ideal: 1280, max: 1600 }, height: { ideal: 720, max: 900 }, frameRate: { ideal: 20, max: 20 }, bitrate: 1800000, maxFramerate: 20 }
-      : { width: { ideal: 960, max: 1280 }, height: { ideal: 540, max: 720 }, frameRate: { ideal: 15, max: 15 }, bitrate: 1200000, maxFramerate: 15 };
+      ? { width: { ideal: 1280, max: 1600 }, height: { ideal: 720, max: 900 }, frameRate: { ideal: 30, max: 30 }, bitrate: 1800000, maxFramerate: 30 }
+      : { width: { ideal: 960, max: 1280 }, height: { ideal: 540, max: 720 }, frameRate: { ideal: 30, max: 30 }, bitrate: 1200000, maxFramerate: 30 };
     streamProfile = { bitrate: preset.bitrate, maxFramerate: preset.maxFramerate };
     hostStream = await navigator.mediaDevices.getDisplayMedia({ video: { width: preset.width, height: preset.height, frameRate: preset.frameRate }, audio: true });
     $('#preview').srcObject = hostStream;
