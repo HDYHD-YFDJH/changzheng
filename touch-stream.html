@@ -51,7 +51,7 @@
       <div class="trust-row"><span>✓ 不修改游戏文件</span><span>✓ 不绕过 Steam 授权</span><span>✓ 手机可用</span></div>
     </section>
 
-    <p class="muted" id="turnInfo">默认直连 · 使用家庭中继请从电脑启动文件打开</p>
+    <p class="muted" id="turnInfo">默认直连 · 复杂网络自动使用云端 TURN</p>
     <section id="console" class="console-grid">
       <article class="panel host-panel">
         <div class="panel-head"><div><span class="kicker">HOST / 电脑端</span><h2>创建串流房间</h2></div><span class="step">01</span></div>
@@ -111,6 +111,22 @@ if (token) {
   }
   $('#turnInfo').textContent=privateTurn?'家庭中继模式 · '+new Date(Number(user.split(':')[0])*1000).toLocaleString()+' 到期':'中继邀请已过期或无效，请重新生成';
 }
+const turnEndpoint = signalUrl.replace(/^wss:/,'https:').replace(/^ws:/,'http:').replace(/\\/ws$/,'') + '/turn-credentials';
+let cloudTurnPromise = null;
+const ensureCloudTurn = async () => {
+  if (privateTurn || cloudTurnPromise) return cloudTurnPromise;
+  cloudTurnPromise = (async () => {
+    const response = await fetch(turnEndpoint, { cache: 'no-store' });
+    if (!response.ok) throw new Error('TURN HTTP ' + response.status);
+    const data = await response.json();
+    if (!Array.isArray(data.iceServers) || !data.iceServers.length) throw new Error('TURN unavailable');
+    RTC_CONFIG.iceServers.push(...data.iceServers);
+    $('#turnInfo').textContent = '云端 TURN 已就绪 · 复杂网络可中继';
+  })().catch(() => {
+    $('#turnInfo').textContent = '云端 TURN 获取失败 · 当前仅尝试直连';
+  });
+  return cloudTurnPromise;
+};
 let hostSocket = null;
 let hostStream = null;
 let joinSocket = null;
@@ -284,6 +300,7 @@ const joinSignal = message => {
 };
 const startHostPeer = async id => {
   if (!hostStream || !accepted.has(id)) return;
+  await ensureCloudTurn();
   closeHostPeer(id);
   const pc = new RTCPeerConnection(RTC_CONFIG);
   pc.earlyIce=[];
@@ -477,7 +494,7 @@ const createJoinPeer = () => {
 };
 const handleJoinSignal = async data => {
   if (!data) return;
-  if (!joinPc) createJoinPeer();
+  if (!joinPc) { await ensureCloudTurn(); createJoinPeer(); }
   try {
     if (data.kind === 'offer') {
       await joinPc.setRemoteDescription(data.sdp);
@@ -518,6 +535,7 @@ $('#join').addEventListener('click', () => {
     if (msg.type === 'waiting') {
       status($('#joinStatus'), '已提交申请，等待主机点击“允许加入”', true);
     } else if (msg.type === 'accepted') {
+      await ensureCloudTurn();
       createJoinPeer();
       status($('#joinStatus'), '主机已确认，等待画面…', true);
     } else if (msg.type === 'signal') {
