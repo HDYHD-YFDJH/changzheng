@@ -87,8 +87,17 @@ const DEFAULT_SIGNAL_URL = 'wss://touch-stream-signaling-production.up.railway.a
 window.TOUCH_STREAM_SIGNAL_URL = window.TOUCH_STREAM_SIGNAL_URL || DEFAULT_SIGNAL_URL;
 const signalUrl = new URLSearchParams(location.search).get('signal') || window.TOUCH_STREAM_SIGNAL_URL;
 const RTC_CONFIG = {
-  iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
-  // 复杂 NAT 时，在这里加入 TURN: {urls:'turn:...', username:'...', credential:'...'}
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    {
+      urls: [
+        'turn:[2409:8a00:3121:f9d0:a00:27ff:fe68:a113]:3478?transport=udp',
+        'turn:[2409:8a00:3121:f9d0:a00:27ff:fe68:a113]:3478?transport=tcp'
+      ],
+      username: 'touchstream',
+      credential: 'TSturn2026Xq7'
+    }
+  ]
 };
 let hostSocket = null;
 let hostStream = null;
