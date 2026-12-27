@@ -57,7 +57,7 @@
         <div class="panel-head"><div><span class="kicker">HOST / 电脑端</span><h2>创建串流房间</h2></div><span class="step">01</span></div>
         <p class="muted">在运行 Steam 的电脑上打开，选择游戏窗口后开始采集画面。</p>
         <div class="room-box"><span class="room-label">房间码</span><strong id="roomCode">------</strong><button id="copyRoom" class="icon-btn" title="复制房间码">⧉</button></div>
-        <div class="button-row"><button id="createRoom" class="btn primary">创建房间</button><button id="capture" class="btn secondary" disabled>选择游戏画面</button><select id="qualityPreset" class="quality-select" aria-label="串流画质"><option value="low" selected>低延迟 540p / 30fps</option><option value="balanced">平衡 720p / 30fps</option></select></div>
+        <div class="button-row"><button id="createRoom" class="btn primary">创建房间</button><button id="capture" class="btn secondary" disabled>选择游戏画面</button><select id="qualityPreset" class="quality-select" aria-label="串流画质"><option value="low" selected>低延迟 540p / 40fps</option><option value="balanced">平衡 720p / 40fps</option></select></div>
         <div id="pendingJoins" class="pending-joins" hidden><div class="pending-title">待确认的手机</div><div id="pendingList"></div></div>
         <div id="hostStatus" class="status"><span class="dot"></span> 等待创建房间</div>
         <button id="hostMic" class="btn ghost mic-btn" type="button">主机麦克风：关闭（点击授权）</button>
@@ -72,7 +72,7 @@
         <div class="join-row"><input id="joinCode" maxlength="6" placeholder="例如 A7K2Q9" autocomplete="off" /><button id="join" class="btn primary">加入</button></div>
         <div id="joinStatus" class="status"><span class="dot"></span> 尚未加入房间</div>
         <button id="joinMic" class="btn ghost mic-btn" type="button">手机麦克风：关闭（点击授权）</button>
-        <div id="phonePreview" class="phone-preview"><video id="remoteVideo" class="remote-video" autoplay playsinline></video><audio id="remoteAudio" class="remote-audio" autoplay></audio><div class="phone-screen"><div class="screen-top">Touch Stream <span>●</span></div><div class="screen-copy">等待主机画面…</div><div class="look-settings"><label for="lookSensitivity">镜头</label><select id="lookSensitivity" aria-label="镜头拖动灵敏度"><option value="0.55" selected>小</option><option value="0.85">中</option><option value="1.2">大</option></select></div><div class="look-zone" aria-label="右半屏拖动视角"></div><div class="touch-pad"><div class="stick" data-axis="left" aria-label="左摇杆"><b></b></div><div class="action-buttons"><i>A</i><i>B</i><i>X</i><i>Y</i></div></div></div></div>
+        <div id="phonePreview" class="phone-preview"><video id="remoteVideo" class="remote-video" autoplay playsinline></video><audio id="remoteAudio" class="remote-audio" autoplay></audio><div class="phone-screen"><div class="screen-top">Touch Stream <span>●</span></div><div class="screen-copy">等待主机画面…</div><div class="look-settings"><label for="lookSensitivity">镜头</label><select id="lookSensitivity" aria-label="镜头拖动灵敏度"><option value="1.8" selected>小</option><option value="2.6">中</option><option value="3.6">大</option><option value="4.8">超大</option></select></div><div class="look-zone" aria-label="右半屏拖动视角"></div><div class="touch-pad"><div class="stick" data-axis="left" aria-label="左摇杆"><b></b></div><div class="action-buttons"><i>A</i><i>B</i><i>X</i><i>Y</i></div></div></div></div>
       </article>
     </section>
 
@@ -495,8 +495,8 @@ $('#copyRoom').addEventListener('click', async () => {
 $('#capture').addEventListener('click', async () => {
   try {
     const preset = $('#qualityPreset')?.value === 'balanced'
-      ? { width: { ideal: 1280, max: 1600 }, height: { ideal: 720, max: 900 }, frameRate: { ideal: 30, max: 30 }, bitrate: 1800000, maxFramerate: 30 }
-      : { width: { ideal: 960, max: 1280 }, height: { ideal: 540, max: 720 }, frameRate: { ideal: 30, max: 30 }, bitrate: 1200000, maxFramerate: 30 };
+      ? { width: { ideal: 1280, max: 1600 }, height: { ideal: 720, max: 900 }, frameRate: { ideal: 40, max: 40 }, bitrate: 1800000, maxFramerate: 40 }
+      : { width: { ideal: 960, max: 1280 }, height: { ideal: 540, max: 720 }, frameRate: { ideal: 40, max: 40 }, bitrate: 1200000, maxFramerate: 40 };
     streamProfile = { bitrate: preset.bitrate, maxFramerate: preset.maxFramerate };
     hostStream = await navigator.mediaDevices.getDisplayMedia({ video: { width: preset.width, height: preset.height, frameRate: preset.frameRate }, audio: true });
     $('#preview').srcObject = hostStream;
@@ -676,7 +676,7 @@ const bindTouchStick = stick => {
 };
 document.querySelectorAll('.stick').forEach(bindTouchStick);
 
-let lookSensitivity = 0.55;
+let lookSensitivity = 1.8;
 $('#lookSensitivity').addEventListener('change', event => { lookSensitivity = Number(event.target.value) || 0.55; });
 const bindLookZone = zone => {
   let pointerId = null;
@@ -720,7 +720,7 @@ const bindLookZone = zone => {
     lastX = event.clientX;
     lastY = event.clientY;
     // Relative camera pulse: horizontal drag turns right, upward drag looks up.
-    emit((dx / 36) * lookSensitivity, (-dy / 36) * lookSensitivity);
+    emit((dx / 30) * lookSensitivity, (-dy / 30) * lookSensitivity);
   });
   zone.addEventListener('pointerup', reset);
   zone.addEventListener('pointercancel', reset);
