@@ -467,6 +467,7 @@ const enterPhoneFullscreen = async () => {
   try {
     video.play().catch(()=>{});
     if(!document.fullscreenElement) await $('#phonePreview').requestFullscreen();
+    if (screen.orientation?.lock) await screen.orientation.lock('landscape').catch(() => {});
   } catch {
     status($('#joinStatus'), '已连接画面，点击视频进入全屏', true);
   }
