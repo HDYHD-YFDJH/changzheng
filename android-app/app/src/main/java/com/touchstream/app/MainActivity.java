@@ -16,13 +16,13 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Toast;
 
 public final class MainActivity extends Activity {
     private static final String START_URL =
         "https://hdyhd-yfdjh.github.io/changzheng/touch-stream.html";
     private static final String ALLOWED_HOST = "hdyhd-yfdjh.github.io";
     private WebView webView;
+    private WebChromeClient chromeClient;
     private View fullScreenView;
     private WebChromeClient.CustomViewCallback fullScreenCallback;
 
@@ -53,13 +53,14 @@ public final class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                if ("https".equalsIgnoreCase(u.getScheme()) && ALLOWED_HOST.equalsIgnoreCase(u.getHost())) return false;
+                if ("https".equalsIgnoreCase(u.getScheme()) &&
+                    ALLOWED_HOST.equalsIgnoreCase(u.getHost())) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
                 return true;
             }
             @Override public void onReceivedSslError(WebView v, SslErrorHandler h, SslError e) { h.cancel(); }
         });
-        webView.setWebChromeClient(new WebChromeClient() {
+        chromeClient = new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest request) {
                 // Android client receives the host video; it does not need camera/microphone.
                 runOnUiThread(request::deny);
@@ -80,11 +81,12 @@ public final class MainActivity extends Activity {
                 if (fullScreenCallback != null) fullScreenCallback.onCustomViewHidden();
                 getWindow().getDecorView().setSystemUiVisibility(0);
             }
-        });
+        };
+        webView.setWebChromeClient(chromeClient);
     }
 
     @Override public void onBackPressed() {
-        if (fullScreenView != null) { ((WebChromeClient) webView.getWebChromeClient()).onHideCustomView(); return; }
+        if (fullScreenView != null) { chromeClient.onHideCustomView(); return; }
         if (webView.canGoBack()) webView.goBack(); else super.onBackPressed();
     }
 
