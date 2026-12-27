@@ -474,7 +474,11 @@ $('#copyRoom').addEventListener('click', async () => {
 
 $('#capture').addEventListener('click', async () => {
   try {
-    hostStream = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1280, max: 1920 }, height: { ideal: 720, max: 1080 }, frameRate: { ideal: 30, max: 30 } }, audio: true });
+    const preset = $('#qualityPreset')?.value === 'balanced'
+      ? { width: { ideal: 1280, max: 1600 }, height: { ideal: 720, max: 900 }, frameRate: { ideal: 25, max: 25 }, bitrate: 2200000, maxFramerate: 25 }
+      : { width: { ideal: 960, max: 1280 }, height: { ideal: 540, max: 720 }, frameRate: { ideal: 20, max: 20 }, bitrate: 1600000, maxFramerate: 20 };
+    streamProfile = { bitrate: preset.bitrate, maxFramerate: preset.maxFramerate };
+    hostStream = await navigator.mediaDevices.getDisplayMedia({ video: { width: preset.width, height: preset.height, frameRate: preset.frameRate }, audio: true });
     $('#preview').srcObject = hostStream;
     status($('#hostStatus'), accepted.size ? '正在发送游戏画面' : '正在采集画面，等待手机确认', true);
     for (const id of accepted) startHostPeer(id);
@@ -518,11 +522,13 @@ const createJoinPeer = () => {
     enterPhoneFullscreen();
   };
   joinPc.ondatachannel = event => {
-    if(event.channel.label==='controls'){
-      joinControls=event.channel;
-      const ready=()=>status($('#joinStatus'), privateTurn?'家庭中继已连接 · 手柄就绪，点画面全屏':'手柄就绪，点画面全屏',true);
-      joinControls.onopen=ready;
-      if(joinControls.readyState==='open') ready();
+    if (event.channel.label === 'controls') {
+      joinControls = event.channel;
+      const ready = () => status($('#joinStatus'), privateTurn ? '家庭中继已连接 · 手柄就绪，点画面全屏' : '手柄就绪，点画面全屏', true);
+      joinControls.onopen = ready;
+      if (joinControls.readyState === 'open') ready();
+    } else if (event.channel.label === 'axes') {
+      joinAxes = event.channel;
     }
   };
   joinPc.onconnectionstatechange = () => {
@@ -617,10 +623,11 @@ const bindTouchStick = stick => {
   let frame = 0;
   const flush = () => {
     frame = 0;
-    if (!pending || joinControls?.readyState !== 'open') return;
+    const channel = joinAxes?.readyState === 'open' ? joinAxes : joinControls;
+    if (!pending || channel?.readyState !== 'open') return;
     const [x, y] = pending; pending = null;
-    joinControls.send(JSON.stringify({ type: 'input', axis: axisName + 'X', value: x }));
-    joinControls.send(JSON.stringify({ type: 'input', axis: axisName + 'Y', value: y }));
+    channel.send(JSON.stringify({ type: 'input', axis: axisName + 'X', value: x }));
+    channel.send(JSON.stringify({ type: 'input', axis: axisName + 'Y', value: y }));
   };
   const sendAxis = (x, y) => { pending = [x, y]; if (!frame) frame = requestAnimationFrame(flush); };
   const move = event => {
