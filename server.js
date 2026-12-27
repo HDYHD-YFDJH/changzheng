@@ -22,7 +22,41 @@ const leave = ws => {
   }
   ws.roomCode = null;
 };
-const server = http.createServer((req, res) => {
+const turnConfig = () => ({
+  ident: process.env.XIRSYS_IDENT || '',
+  secret: process.env.XIRSYS_SECRET || '',
+  channel: process.env.XIRSYS_CHANNEL || 'touchstream'
+});
+const getTurnCredentials = async () => {
+  const cfg = turnConfig();
+  if (!cfg.ident || !cfg.secret) throw new Error('Xirsys credentials are not configured');
+  const auth = Buffer.from(cfg.ident + ':' + cfg.secret).toString('base64');
+  const endpoint = 'https://global.xirsys.net/_turn/' + encodeURIComponent(cfg.channel) + '?webrtc=1&expire=21600';
+  const response = await fetch(endpoint, {
+    method: 'PUT',
+    headers: { authorization: 'Basic ' + auth, 'content-type': 'application/json' },
+    body: '{}'
+  });
+  const data = await response.json();
+  if (!response.ok || data?.s !== 'ok' || !Array.isArray(data?.v?.iceServers)) {
+    throw new Error('Xirsys credential request failed');
+  }
+  return data.v.iceServers;
+};
+const server = http.createServer(async (req, res) => {
+  if (req.method === 'GET' && req.url?.split('?')[0] === '/turn-credentials') {
+    res.setHeader('access-control-allow-origin', 'https://hdyhd-yfdjh.github.io');
+    res.setHeader('cache-control', 'no-store');
+    try {
+      const iceServers = await getTurnCredentials();
+      res.writeHead(200, {'content-type': 'application/json'});
+      res.end(JSON.stringify({iceServers}));
+    } catch (error) {
+      res.writeHead(503, {'content-type': 'application/json'});
+      res.end(JSON.stringify({error: 'turn_unavailable'}));
+    }
+    return;
+  }
   if (req.method === 'GET' && req.url?.split('?')[0] === '/health') {
     res.writeHead(200, {'content-type': 'application/json', 'cache-control': 'no-store'});
     res.end(JSON.stringify({ok: true, rooms: rooms.size}));
