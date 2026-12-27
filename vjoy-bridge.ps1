@@ -1,4 +1,9 @@
 # Touch Stream vJoy bridge
+# Right-stick drift compensation. Positive values push the right stick right.
+param(
+  [ValidateRange(-1.0, 1.0)]
+  [double]$RightStickBias = 0.12
+)
 # Run in an elevated PowerShell window:
 #   powershell -ExecutionPolicy Bypass -File .\vjoy-bridge.ps1
 $ErrorActionPreference = 'Stop'
@@ -33,6 +38,7 @@ $listener = [Net.HttpListener]::new()
 $listener.Prefixes.Add('http://127.0.0.1:8765/')
 $listener.Start()
 Write-Host 'vJoy bridge listening on http://127.0.0.1:8765'
+Write-Host (('右摇杆漂移补偿：{0:+0.000;-0.000;0.000}（正值向右）' -f $RightStickBias))
 Write-Host '按 Ctrl+C 停止。'
 
 try {
@@ -55,6 +61,8 @@ try {
         [VJoyNative]::SetAxis($xv,$device,$axisMap.leftX) | Out-Null
         [VJoyNative]::SetAxis($yv,$device,$axisMap.leftY) | Out-Null
       } elseif ($msg.axis -eq 'right') {
+        $x = [Math]::Max(-1.0, [Math]::Min(1.0, $x + $RightStickBias))
+        $xv=[int](($x+1)*16383.5)
         [VJoyNative]::SetAxis($xv,$device,$axisMap.rightX) | Out-Null
         [VJoyNative]::SetAxis($yv,$device,$axisMap.rightY) | Out-Null
       }
