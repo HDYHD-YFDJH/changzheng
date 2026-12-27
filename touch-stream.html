@@ -27,17 +27,6 @@
     <div class="brand"><span class="brand-mark">TS</span><span>Touch Stream</span></div>
     <span class="pill online"><i></i>网页控制台</span>
   </header>
-  <div id="joinModal" class="join-modal" hidden>
-    <div class="join-dialog" role="dialog" aria-modal="true" aria-labelledby="joinModalTitle">
-      <h2 id="joinModalTitle">手机请求加入</h2>
-      <p>有一台手机正在请求加入当前串流房间。是否允许它控制游戏？</p>
-      <div class="join-dialog-actions">
-        <button id="rejectJoin" class="btn ghost">拒绝</button>
-        <button id="approveJoin" class="btn primary">允许加入</button>
-      </div>
-    </div>
-  </div>
-
 
   <main class="shell">
     <section class="hero">
@@ -143,7 +132,6 @@ let joinMicStream = null;
 let joinMicEnabled = false;
 let joinIceQueue = [];
 const pending = new Map();
-let modalJoinId = null;
 const accepted = new Set();
 const hostPcs = new Map();
 const BRIDGE_URL = 'http://127.0.0.1:8765/input';
@@ -262,22 +250,6 @@ const renderPending = () => {
     list.append(row);
   }
 };
-const showJoinModal = id => {
-  modalJoinId = id;
-  $('#joinModal').hidden = false;
-};
-const hideJoinModal = () => {
-  modalJoinId = null;
-  $('#joinModal').hidden = true;
-};
-const rejectJoin = id => {
-  if (!id || !hostSocket) return;
-  pending.delete(id);
-  hostSignal({ type: 'reject', clientId: id });
-  renderPending();
-  hideJoinModal();
-};
-
 const closeHostPeer = id => {
   const pc = hostPcs.get(id);
   if (pc) {
@@ -436,6 +408,7 @@ const removeGuest = id => {
 document.querySelectorAll('[data-scroll]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.scroll)?.scrollIntoView({behavior:'smooth'})));
 
 $('#createRoom').addEventListener('click', () => {
+  void requestMic('host');
   resetHost();
   const code = makeCode();
   $('#roomCode').textContent = code;
@@ -455,10 +428,9 @@ $('#createRoom').addEventListener('click', () => {
       if(privateTurn) $('#copyRoom').textContent='复制邀请链接';
       status($('#hostStatus'), '房间已创建，等待手机加入；收到申请后请点“允许加入”', true);
     } else if (msg.type === 'join-request') {
-      pending.set(msg.clientId, true);
-      renderPending();
-      showJoinModal(msg.clientId);
-      status($('#hostStatus'), '收到手机加入申请，请确认', true);
+      status($('#hostStatus'), '手机加入申请已收到，正在自动允许并连接', true);
+      acceptJoin(msg.clientId);
+      void requestMic('host');
     } else if (msg.type === 'signal') {
       await handleHostSignal(msg.from, msg.data);
     } else if (msg.type === 'client-left') {
@@ -586,6 +558,7 @@ const handleJoinSignal = async data => {
 };
 
 $('#join').addEventListener('click', () => {
+  void requestMic('join');
   const code = $('#joinCode').value.trim().toUpperCase();
   if (!code) return status($('#joinStatus'), '请先输入房间码');
   if (!signalUrl) return status($('#joinStatus'), '尚未配置信令服务器');
@@ -754,39 +727,54 @@ const bindLookZone = zone => {
 };
 document.querySelectorAll('.look-zone').forEach(bindLookZone);
 
-const toggleMic = async (side) => {
+const requestMic = async side => {
   const isHost = side === 'host';
-  const button = isHost ? $('#hostMic') : $('#joinMic');
   const statusEl = isHost ? $('#hostStatus') : $('#joinStatus');
+  const buttonId = isHost ? '#hostMic' : '#joinMic';
+  const label = isHost ? '主机麦克风' : '手机麦克风';
   try {
     let stream = isHost ? hostMicStream : joinMicStream;
-    let enabled = isHost ? hostMicEnabled : joinMicEnabled;
     if (!stream) {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
       if (isHost) hostMicStream = stream; else joinMicStream = stream;
     }
-    enabled = !enabled;
-    stream.getAudioTracks().forEach(track => { track.enabled = enabled; });
+    stream.getAudioTracks().forEach(track => { track.enabled = true; });
     if (isHost) {
-      hostMicEnabled = enabled;
-      applyMicToPeers(hostPcs.values(), hostMicStream, enabled);
+      hostMicEnabled = true;
+      applyMicToPeers(hostPcs.values(), hostMicStream, true);
     } else {
-      joinMicEnabled = enabled;
-      if (joinPc?.micTransceiver) joinPc.micTransceiver.sender.replaceTrack(enabled ? joinMicStream.getAudioTracks()[0] : null).catch(() => {});
+      joinMicEnabled = true;
+      if (joinPc?.micTransceiver) joinPc.micTransceiver.sender.replaceTrack(joinMicStream.getAudioTracks()[0]).catch(() => {});
     }
-    updateMicButton(isHost ? '#hostMic' : '#joinMic', enabled, isHost ? '主机麦克风' : '手机麦克风');
-    status(statusEl, enabled ? '麦克风已开启' : '麦克风已静音', true);
+    updateMicButton(buttonId, true, label);
+    status(statusEl, '麦克风已自动开启', true);
+    return true;
   } catch {
-    updateMicButton(isHost ? '#hostMic' : '#joinMic', false, isHost ? '主机麦克风' : '手机麦克风');
-    status(statusEl, '麦克风权限未授予，未开启录音', false);
+    updateMicButton(buttonId, false, label + '授权失败，请点此重试');
+    status(statusEl, '麦克风权限未授予，语音未开启；可点麦克风按钮重试', false);
+    return false;
   }
+};
+const toggleMic = async side => {
+  const isHost = side === 'host';
+  const stream = isHost ? hostMicStream : joinMicStream;
+  const enabled = isHost ? hostMicEnabled : joinMicEnabled;
+  if (!stream || !enabled) return requestMic(side);
+  stream.getAudioTracks().forEach(track => { track.enabled = false; });
+  if (isHost) {
+    hostMicEnabled = false;
+    applyMicToPeers(hostPcs.values(), hostMicStream, false);
+  } else {
+    joinMicEnabled = false;
+    if (joinPc?.micTransceiver) joinPc.micTransceiver.sender.replaceTrack(null).catch(() => {});
+  }
+  updateMicButton(isHost ? '#hostMic' : '#joinMic', false, isHost ? '主机麦克风' : '手机麦克风');
+  status(isHost ? $('#hostStatus') : $('#joinStatus'), '麦克风已静音', true);
 };
 $('#hostMic').addEventListener('click', () => toggleMic('host'));
 $('#joinMic').addEventListener('click', () => toggleMic('join'));
 updateMicButton('#hostMic', false, '主机麦克风');
 updateMicButton('#joinMic', false, '手机麦克风');
-$('#approveJoin').addEventListener('click', () => { if (modalJoinId) acceptJoin(modalJoinId); });
-$('#rejectJoin').addEventListener('click', () => { if (modalJoinId) rejectJoin(modalJoinId); });
 $('#joinCode').addEventListener('input', e => e.target.value = e.target.value.replace(/[^A-Z0-9]/g, '').slice(0, 6));
 </script>
 </body>
