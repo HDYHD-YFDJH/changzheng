@@ -96,10 +96,11 @@ const signalUrl = new URLSearchParams(location.search).get('signal') || window.T
 const invite = new URLSearchParams(location.hash.slice(1));
 const RTC_CONFIG = { iceServers:[{urls:'stun:stun.l.google.com:19302'}] };
 const addr=invite.get('ip'), user=invite.get('u'), token=invite.get('k');
+const turnExpiry = /^\d+:ts$/.test(user || '') ? Number((user || '').split(':')[0]) * 1000 : 0;
 let privateTurn=false;
 if (token) {
   history.replaceState(null,'',location.pathname+location.search);
-  if (/^[23][0-9a-f:]{5,38}$/i.test(addr) && /^\d+:ts$/.test(user) && Number(user.split(':')[0])*1000>Date.now() && signalUrl===DEFAULT_SIGNAL_URL) {
+  if (/^[23][0-9a-f:]{5,38}$/i.test(addr) && turnExpiry > Date.now() && Number.isFinite(turnExpiry) && signalUrl===DEFAULT_SIGNAL_URL) {
     try {
       new URL('https://['+addr+']/');
       RTC_CONFIG.iceServers=[{urls:['udp','tcp'].map(t=>'turn:['+addr+']:3478?transport='+t),username:user,credential:token}];
@@ -109,7 +110,7 @@ if (token) {
       if(invite.has('room')) $('.join-panel').scrollIntoView();
     } catch {}
   }
-  $('#turnInfo').textContent=privateTurn?'家庭中继模式 · '+new Date(Number(user.split(':')[0])*1000).toLocaleString()+' 到期':'中继邀请已过期或无效，请重新生成';
+  $('#turnInfo').textContent=privateTurn?'家庭中继模式 · '+new Date(turnExpiry).toLocaleString()+' 到期':'中继邀请已过期或无效，请重新生成';
 }
 const turnEndpoint = signalUrl.replace(/^wss:/,'https:').replace(/^ws:/,'http:').replace(/\/ws$/,'') + '/turn-credentials';
 let cloudTurnPromise = null;
