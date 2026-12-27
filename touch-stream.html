@@ -188,6 +188,29 @@ const bridgeStatus = (text, level = '') => {
   el.append(dot, ' ' + text);
   el.className = 'bridge-status' + (level ? ' ' + level : '');
 };
+const sendBridgeFailsafe = () => {
+  const messages = [
+    { type: 'input', axis: 'leftX', value: 0 },
+    { type: 'input', axis: 'leftY', value: 0 },
+    { type: 'input', axis: 'rightX', value: 0 },
+    { type: 'input', axis: 'rightY', value: 0 },
+    ...Array.from(BRIDGE_BUTTONS, key => ({ type: 'input', key, action: 'up' }))
+  ];
+  for (const message of messages) {
+    const payload = normaliseBridgeInput(message);
+    if (!payload) continue;
+    try {
+      fetch(BRIDGE_URL, {
+        method: 'POST',
+        mode: 'cors',
+        cache: 'no-store',
+        keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    } catch {}
+  }
+};
 const normaliseBridgeInput = msg => {
   if (!msg || msg.type !== 'input') return null;
   if (typeof msg.key === 'string') {
@@ -261,6 +284,7 @@ const renderPending = () => {
   }
 };
 const closeHostPeer = id => {
+  if (hostPcs.size <= 1) sendBridgeFailsafe();
   const pc = hostPcs.get(id);
   if (pc) {
     if (pc.statsTimer) clearInterval(pc.statsTimer);
@@ -269,7 +293,11 @@ const closeHostPeer = id => {
   hostPcs.delete(id);
 };
 const closeAllHostPeers = () => {
-  for (const pc of hostPcs.values()) pc.close();
+  sendBridgeFailsafe();
+  for (const pc of hostPcs.values()) {
+    if (pc.statsTimer) clearInterval(pc.statsTimer);
+    pc.close();
+  }
   hostPcs.clear();
 };
 const resetHost = () => {
@@ -799,6 +827,7 @@ $('#joinMic').addEventListener('click', () => toggleMic('join'));
 updateMicButton('#hostMic', false, '主机麦克风');
 updateMicButton('#joinMic', false, '手机麦克风');
 $('#joinCode').addEventListener('input', e => e.target.value = e.target.value.replace(/[^A-Z0-9]/g, '').slice(0, 6));
+window.addEventListener('pagehide', sendBridgeFailsafe);
 </script>
 </body>
 </html>
