@@ -272,7 +272,10 @@ const rejectJoin = id => {
 
 const closeHostPeer = id => {
   const pc = hostPcs.get(id);
-  if (pc) pc.close();
+  if (pc) {
+    if (pc.statsTimer) clearInterval(pc.statsTimer);
+    pc.close();
+  }
   hostPcs.delete(id);
 };
 const closeAllHostPeers = () => {
@@ -313,16 +316,37 @@ const startHostPeer = async id => {
     if (sender.track?.kind === 'video') {
       const params = sender.getParameters();
       params.encodings = params.encodings?.length ? params.encodings : [{}];
-      params.encodings[0].maxBitrate = 4000000;
-      params.encodings[0].maxFramerate = 30;
+      params.encodings[0].maxBitrate = streamProfile.bitrate;
+      params.encodings[0].maxFramerate = streamProfile.maxFramerate;
       sender.setParameters(params).catch(() => {});
     }
   }
+  pc.statsTimer = setInterval(async () => {
+    try {
+      const report = await pc.getStats();
+      for (const stat of report.values()) {
+        if (stat.type === 'outbound-rtp' && stat.kind === 'video' &&
+            (stat.qualityLimitationReason === 'bandwidth' || (stat.packetsLost || 0) > 10)) {
+          for (const sender of pc.getSenders()) {
+            if (sender.track?.kind !== 'video') continue;
+            const params = sender.getParameters();
+            params.encodings = params.encodings?.length ? params.encodings : [{}];
+            params.encodings[0].maxBitrate = Math.min(params.encodings[0].maxBitrate || streamProfile.bitrate, 1200000);
+            params.encodings[0].maxFramerate = 15;
+            await sender.setParameters(params).catch(() => {});
+          }
+          status($('#hostStatus'), '检测到带宽受限，已自动降低视频码率', true);
+          break;
+        }
+      }
+    } catch {}
+  }, 3000);
   pc.onicecandidate = event => {
     if (event.candidate) hostSignal({ type: 'signal', to: id, data: { kind: 'ice', candidate: event.candidate } });
   };
-  const controls = pc.createDataChannel('controls');
-  controls.onmessage = event => {
+  const controls = pc.createDataChannel('controls', { ordered: true });
+  const axes = pc.createDataChannel('axes', { ordered: false, maxRetransmits: 0 });
+  const handleControlMessage = event => {
     const input = parse(event.data);
     const payload = normaliseBridgeInput(input);
     if (payload) {
@@ -332,6 +356,8 @@ const startHostPeer = async id => {
       bridgeStatus('vJoy 桥接：收到不支持的输入', 'error');
     }
   };
+  controls.onmessage = handleControlMessage;
+  axes.onmessage = handleControlMessage;
   pc.ondatachannel = event => {
     event.channel.onmessage = event => {
       const input = parse(event.data);
