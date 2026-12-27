@@ -111,7 +111,7 @@ if (token) {
   }
   $('#turnInfo').textContent=privateTurn?'家庭中继模式 · '+new Date(Number(user.split(':')[0])*1000).toLocaleString()+' 到期':'中继邀请已过期或无效，请重新生成';
 }
-const turnEndpoint = signalUrl.replace(/^wss:/,'https:').replace(/^ws:/,'http:').replace(/\\/ws$/,'') + '/turn-credentials';
+const turnEndpoint = signalUrl.replace(/^wss:/,'https:').replace(/^ws:/,'http:').replace(/\/ws$/,'') + '/turn-credentials';
 let cloudTurnPromise = null;
 const ensureCloudTurn = async () => {
   if (privateTurn || cloudTurnPromise) return cloudTurnPromise;
