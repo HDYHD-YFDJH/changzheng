@@ -91,8 +91,10 @@ wss.on('connection', ws => {
       const code = cleanCode(m.code); const room = rooms.get(code);
       if (!room) return fail(ws, 'not_found', 'room not found');
       ws.role = 'guest'; ws.roomCode = code; ws.clientId = id();
-      room.clients.set(ws.clientId, {ws, accepted: false});
-      send(ws, {type: 'waiting', clientId: ws.clientId});
+      // Joining by a valid room code is the authorization step.  Accept the
+      // guest immediately so the host does not need to approve a request.
+      room.clients.set(ws.clientId, {ws, accepted: true});
+      send(ws, {type: 'accepted', clientId: ws.clientId});
       return send(room.host, {type: 'join-request', clientId: ws.clientId});
     }
     const room = roomOf(ws);
