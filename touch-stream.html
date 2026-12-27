@@ -426,8 +426,9 @@ $('#createRoom').addEventListener('click', () => {
     if (msg.type === 'created') {
       $('#capture').disabled = false;
       if(privateTurn) $('#copyRoom').textContent='复制邀请链接';
-      status($('#hostStatus'), '房间已创建，等待手机加入；收到申请后请点“允许加入”', true);
+      status($('#hostStatus'), '房间已创建，手机申请后会自动加入', true);
     } else if (msg.type === 'join-request') {
+      pending.set(msg.clientId, true);
       status($('#hostStatus'), '手机加入申请已收到，正在自动允许并连接', true);
       acceptJoin(msg.clientId);
       void requestMic('host');
