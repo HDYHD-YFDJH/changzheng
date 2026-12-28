@@ -75,6 +75,76 @@ html.ios-client .look-zone{touch-action:none;-webkit-user-select:none}
   .minimal-mode .look-zone{inset:0 156px 0 32%!important}
 }
 </style>
+<style id="minimal-visible-fallback">
+/* Fallback visibility for controller links and browser fullscreen. */
+html.minimal-mode .join-panel,
+html.minimal-mode #phonePreview,
+html.minimal-mode .phone-screen,
+html.minimal-mode .touch-pad,
+html.minimal-mode .look-zone,
+html.minimal-mode .action-buttons,
+html.minimal-mode .stick {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+html.minimal-mode .join-panel,
+html.minimal-mode #phonePreview {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+  background: #000 !important;
+}
+html.minimal-mode .phone-screen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2 !important;
+  background: #000 !important;
+}
+html.minimal-mode .look-zone {
+  position: fixed !important;
+  inset: 0 170px 0 35% !important;
+  z-index: 3 !important;
+  pointer-events: auto !important;
+}
+html.minimal-mode .touch-pad {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 4 !important;
+  pointer-events: none !important;
+}
+html.minimal-mode .touch-pad > .stick,
+html.minimal-mode .touch-pad > .action-buttons {
+  pointer-events: auto !important;
+}
+html.minimal-mode .touch-pad > .stick[data-axis="left"] {
+  position: absolute !important; left: 22px !important; bottom: 22px !important;
+  width: 92px !important; height: 92px !important;
+  border: 2px solid #62e6d8 !important; background: #152646ee !important;
+}
+html.minimal-mode .touch-pad > .right-stick {
+  position: absolute !important; right: 188px !important; bottom: 22px !important;
+}
+html.minimal-mode .touch-pad > .action-buttons {
+  position: absolute !important; right: 22px !important; bottom: 22px !important;
+  display: grid !important; grid-template-columns: repeat(2, 52px) !important;
+  gap: 8px !important;
+}
+html.minimal-mode .action-buttons i {
+  display: grid !important; visibility: visible !important; opacity: 1 !important;
+  width: 52px !important; height: 52px !important; place-items: center !important;
+  border: 2px solid #62e6d8 !important; border-radius: 50% !important;
+  background: #152646ee !important; color: #fff !important;
+  font: 700 17px system-ui,sans-serif !important;
+}
+html.minimal-mode .screen-top,
+html.minimal-mode .screen-copy,
+html.minimal-mode .remote-video {
+  display: none !important;
+}
+</style>
 </head>
 <body>
   <div class="noise"></div>
