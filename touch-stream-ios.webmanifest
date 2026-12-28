@@ -1,0 +1,11 @@
+{
+  "name": "Touch Stream",
+  "short_name": "Touch Stream",
+  "start_url": "./touch-stream.html?ios=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "description": "iPhone and iPad touch controller for the Touch Stream room"
+}
