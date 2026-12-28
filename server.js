@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { WebSocketServer, WebSocket } from 'ws';
 import crypto from 'node:crypto';
+import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,6 +69,17 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(503, {'content-type': 'application/json'});
       res.end(JSON.stringify({error: 'turn_unavailable'}));
     }
+    return;
+  }
+  if (req.method === 'GET' && req.url?.split('?')[0] === '/lan-info') {
+    const addresses = [];
+    for (const entries of Object.values(os.networkInterfaces())) {
+      for (const item of entries || []) {
+        if (item.family === 'IPv4' && !item.internal) addresses.push(item.address);
+      }
+    }
+    res.writeHead(200, {'content-type': 'application/json', 'cache-control': 'no-store'});
+    res.end(JSON.stringify({addresses}));
     return;
   }
   if (req.method === 'GET' && req.url?.split('?')[0] === '/health') {
