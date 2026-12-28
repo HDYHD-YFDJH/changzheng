@@ -534,6 +534,7 @@ if (incomingRoom) {
     $('#joinCode').value = normalizedRoom;
     document.querySelector('.join-panel')?.classList.add('auto-join');
     document.body.classList.add('auto-join');
+    document.documentElement.classList.add('auto-join');
     status($('#joinStatus'), '邀请链接已识别，正在自动加入…', true);
     setTimeout(() => $('#join').click(), 0);
   } else {
