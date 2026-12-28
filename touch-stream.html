@@ -13,7 +13,13 @@
   })();
   </script>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Touch Stream" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="touch-stream-ios.webmanifest" />
   <meta name="theme-color" content="#0b1020" />
   <title>Touch Stream · 串流房间</title>
   <style>
@@ -30,6 +36,14 @@
 .phone-preview.has-stream .action-buttons{grid-template-columns:repeat(2,48px);gap:6px;flex:none}.phone-preview.has-stream .action-buttons{transform:scale(var(--button-scale,1));transform-origin:right center}.phone-preview:fullscreen .mobile-settings-btn{position:fixed;top:16px;left:16px}.phone-preview.has-stream .stick{transform-origin:left center}
 .phone-preview.has-stream .action-buttons i{width:48px;height:48px;font:700 17px system-ui;color:white;background:#152646aa;touch-action:none;user-select:none}
 .action-buttons i:active{background:#207775!important}
+</style>
+<style id="ios-compat-css">
+html.ios-client,html.ios-client body{min-height:100%;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.ios-client body{padding-bottom:env(safe-area-inset-bottom);background-color:#0b1020}
+html.ios-client .phone-preview{padding-bottom:env(safe-area-inset-bottom)}
+html.ios-client button,html.ios-client input,html.ios-client select{font-size:16px}
+html.ios-client .look-zone{touch-action:none;-webkit-user-select:none}
+@media (orientation:portrait){html.ios-client body::before{content:"请将 iPhone/iPad 横过来";position:fixed;z-index:9999;inset:0;display:grid;place-items:center;text-align:center;padding:32px;background:#0b1020ee;color:#62e6d8;font:600 22px system-ui,sans-serif;pointer-events:none}html.ios-client .topbar,html.ios-client .shell,html.ios-client footer{filter:blur(3px)}}
 </style>
 </head>
 <body>
@@ -828,6 +842,28 @@ updateMicButton('#hostMic', false, '主机麦克风');
 updateMicButton('#joinMic', false, '手机麦克风');
 $('#joinCode').addEventListener('input', e => e.target.value = e.target.value.replace(/[^A-Z0-9]/g, '').slice(0, 6));
 window.addEventListener('pagehide', sendBridgeFailsafe);
+</script>
+<script id="ios-compat-js">
+(() => {
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!isIOS) return;
+  document.documentElement.classList.add('ios-client');
+  // iOS Safari requires a user gesture before remote audio/video playback.
+  const unlock = () => {
+    for (const el of document.querySelectorAll('video,audio')) {
+      if (el.srcObject) el.play().catch(() => {});
+    }
+    window.removeEventListener('pointerdown', unlock, true);
+    window.removeEventListener('touchstart', unlock, true);
+  };
+  window.addEventListener('pointerdown', unlock, {capture:true, passive:true});
+  window.addEventListener('touchstart', unlock, {capture:true, passive:true});
+  // Keep the page usable after Safari rotates or returns from the app switcher.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) for (const el of document.querySelectorAll('video,audio')) if (el.srcObject) el.play().catch(() => {});
+  });
+})();
 </script>
 </body>
 </html>
