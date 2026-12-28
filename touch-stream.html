@@ -351,9 +351,6 @@ const startHostPeer = async id => {
   pc.earlyIce=[];
   hostPcs.set(id, pc);
   hostStream.getVideoTracks().forEach(track => pc.addTrack(track, hostStream));
-  pc.gameAudioTransceiver = pc.addTransceiver('audio', { direction: 'sendrecv' });
-  const gameAudio = hostStream.getAudioTracks()[0];
-  if (gameAudio) pc.gameAudioTransceiver.sender.replaceTrack(gameAudio).catch(() => {});
   for (const sender of pc.getSenders()) {
     if (sender.track?.kind === 'video') {
       const params = sender.getParameters();
