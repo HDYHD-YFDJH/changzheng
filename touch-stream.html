@@ -5,7 +5,9 @@
   // Android WebView may reuse a cached HTML document. Add a one-time cache
   // buster on each fresh navigation so the online page is revalidated.
   (() => {
-    const ua = navigator.userAgent || '';\n    const isMobile = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);\n    if (!isMobile) return;
+    const ua = navigator.userAgent || '';
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!isMobile) return;
     const url = new URL(location.href);
     if (url.searchParams.has('tsv')) return;
     url.searchParams.set('tsv', String(Date.now()));
