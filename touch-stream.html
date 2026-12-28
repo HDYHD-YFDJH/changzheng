@@ -47,6 +47,34 @@ html.ios-client button,html.ios-client input,html.ios-client select{font-size:16
 html.ios-client .look-zone{touch-action:none;-webkit-user-select:none}
 @media (orientation:portrait){html.ios-client body::before{content:"请将 iPhone/iPad 横过来";position:fixed;z-index:9999;inset:0;display:grid;place-items:center;text-align:center;padding:32px;background:#0b1020ee;color:#62e6d8;font:600 22px system-ui,sans-serif;pointer-events:none}html.ios-client .topbar,html.ios-client .shell,html.ios-client footer{filter:blur(3px)}}
 </style>
+<style id="controller-layout-v2">
+/* 横屏触控布局：左摇杆固定左下，主按键固定右下，右侧中部保留独立滑屏视角区。 */
+.phone-preview .touch-pad{inset:0;display:block;pointer-events:none;position:absolute}
+.phone-preview .touch-pad>.stick,.phone-preview .touch-pad>.action-buttons{position:absolute;pointer-events:auto}
+.phone-preview .touch-pad>.stick[data-axis="left"]{left:18px;bottom:18px}
+.phone-preview .touch-pad>.right-stick{right:178px;bottom:18px}
+.phone-preview .touch-pad>.action-buttons{right:18px;bottom:18px}
+.phone-preview .look-zone{inset:8% 170px 118px 40%;z-index:1}
+.phone-preview.has-stream .look-zone{display:block}
+.phone-preview.has-stream .touch-pad{z-index:4;pointer-events:none}
+.phone-preview.has-stream .touch-pad>.stick,.phone-preview.has-stream .touch-pad>.action-buttons{pointer-events:auto}
+.phone-preview.has-stream .touch-pad>.stick[data-axis="left"]{left:20px;bottom:20px}
+.phone-preview.has-stream .touch-pad>.right-stick{right:188px;bottom:20px}
+.phone-preview.has-stream .touch-pad>.action-buttons{right:20px;bottom:20px}
+.minimal-mode .look-zone{inset:0 170px 0 35%!important;z-index:1!important}
+.minimal-mode .touch-pad{inset:0!important;bottom:auto!important;z-index:4!important}
+.minimal-mode .touch-pad>.stick[data-axis="left"]{left:22px;bottom:22px}
+.minimal-mode .touch-pad>.right-stick{right:188px;bottom:22px}
+.minimal-mode .touch-pad>.action-buttons{right:22px;bottom:22px}
+.phone-preview.control-dual .look-zone{display:none!important}
+.phone-preview.control-swipe .look-zone{inset:0!important;z-index:1}
+.phone-preview.control-swipe .touch-pad{z-index:4}
+@media (orientation:portrait){
+  .minimal-mode .touch-pad>.stick[data-axis="left"]{left:14px;bottom:14px}
+  .minimal-mode .touch-pad>.action-buttons{right:14px;bottom:14px}
+  .minimal-mode .look-zone{inset:0 156px 0 32%!important}
+}
+</style>
 </head>
 <body>
   <div class="noise"></div>
