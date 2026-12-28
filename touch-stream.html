@@ -152,6 +152,8 @@ let hostMicEnabled = false;
 let streamProfile = { bitrate: 1600000, maxFramerate: 20 };
 let joinSocket = null;
 let joinPc = null;
+let joinPeerPromise = null;
+let joinWaitTimer = null;
 let joinControls = null;
 let joinAxes = null;
 let joinMicStream = null;
@@ -592,9 +594,24 @@ const createJoinPeer = () => {
     }
   };
 };
-const handleJoinSignal = async data => {
+const ensureJoinPeer = async socket => {
+  if (joinSocket !== socket) return null;
+  if (joinPc) return joinPc;
+  if (joinPeerPromise) return joinPeerPromise;
+  const promise = (async () => {
+    await ensureCloudTurn();
+    if (joinSocket !== socket) return null;
+    if (!joinPc) createJoinPeer();
+    return joinPc;
+  })();
+  joinPeerPromise = promise;
+  try { return await promise; } finally { if (joinPeerPromise === promise) joinPeerPromise = null; }
+};
+const clearJoinWait = () => { if (joinWaitTimer) clearTimeout(joinWaitTimer); joinWaitTimer = null; };
+const handleJoinSignal = async (socket, data) => {
   if (!data) return;
-  if (!joinPc) { await ensureCloudTurn(); createJoinPeer(); }
+  const pc = await ensureJoinPeer(socket);
+  if (!pc || joinSocket !== socket || joinPc !== pc) return;
   try {
     if (data.kind === 'offer') {
       await joinPc.setRemoteDescription(data.sdp);
@@ -617,8 +634,13 @@ $('#join').addEventListener('click', () => {
   const code = $('#joinCode').value.trim().toUpperCase();
   if (!code) return status($('#joinStatus'), '请先输入房间码');
   if (!signalUrl) return status($('#joinStatus'), '尚未配置信令服务器');
+  clearJoinWait();
   joinSocket?.close();
+  joinSocket = null;
   joinPc?.close();
+  joinPc = null;
+  joinPeerPromise = null;
+  joinIceQueue = [];
   joinControls = null;
   $('#phonePreview').classList.remove('has-stream');
   $('#remoteVideo').srcObject = null;
@@ -635,26 +657,36 @@ $('#join').addEventListener('click', () => {
     if (!msg) return;
     if (msg.type === 'waiting') {
       status($('#joinStatus'), '正在自动接入主机…', true);
+      clearJoinWait();
+      joinWaitTimer = setTimeout(() => {
+        if (joinSocket === socket && !joinPc) status($('#joinStatus'), '等待主机超时：请电脑端重新创建房间，再用新房间码加入');
+      }, 10000);
     } else if (msg.type === 'accepted') {
-      await ensureCloudTurn();
-      createJoinPeer();
-      void requestMic('join');
-      status($('#joinStatus'), '已自动接入主机，等待画面…', true);
+      clearJoinWait();
+      const wasReady = !!joinPc;
+      const pc = await ensureJoinPeer(socket);
+      if (!pc || joinSocket !== socket) return;
+      if (!wasReady && !$('#remoteVideo').srcObject) status($('#joinStatus'), '已自动接入主机，等待画面…', true);
     } else if (msg.type === 'signal') {
-      await handleJoinSignal(msg.data);
+      clearJoinWait();
+      await handleJoinSignal(socket, msg.data);
     } else if (msg.type === 'host-left') {
+      clearJoinWait();
       status($('#joinStatus'), '主机已断开');
       joinPc?.close();
     } else if (msg.type === 'rejected') {
+      clearJoinWait();
       status($('#joinStatus'), '主机拒绝了加入申请');
     } else if (msg.type === 'error') {
+      clearJoinWait();
       signalError($('#joinStatus'), msg.code);
     }
   });
   socket.addEventListener('close', () => {
     if (joinSocket === socket) {
+      clearJoinWait();
       joinSocket = null;
-      if (!$('#remoteVideo').srcObject) status($('#joinStatus'), '信令服务已断开');
+      if (!$('#remoteVideo').srcObject) status($('#joinStatus'), '信令服务已断开，请重新加入');
     }
   });
   socket.addEventListener('error', () => {
@@ -729,7 +761,7 @@ const applyControlSettings = () => {
   const mode = $('#touchModeSetting');
   if (mode) mode.value = controlSettings.touchMode;
 };
-const updateControlSetting = (key, value) => { controlSettings[key] = Number(value); if (key === 'lookSensitivity') lookSensitivity = controlSettings.lookSensitivity; applyControlSettings(); saveControlSettings(); };
+const updateControlSetting = (key, value) => { controlSettings[key] = key === 'touchMode' ? value : Number(value); if (key === 'lookSensitivity') lookSensitivity = controlSettings.lookSensitivity; applyControlSettings(); saveControlSettings(); };
 $('#lookSensitivity').addEventListener('change', event => updateControlSetting('lookSensitivity', event.target.value));
 applyControlSettings();
 ['stickSensitivity','stickDeadzone','buttonScale','lookSensitivitySetting','touchModeSetting'].forEach(id => { const el = $('#' + id); if (el) el.addEventListener('input', event => updateControlSetting(id === 'stickSensitivity' ? 'stickSensitivity' : id === 'stickDeadzone' ? 'deadzone' : id === 'buttonScale' ? 'buttonScale' : id === 'touchModeSetting' ? 'touchMode' : 'lookSensitivity', event.target.value)); });
