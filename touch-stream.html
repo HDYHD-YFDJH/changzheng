@@ -486,7 +486,6 @@ $('#createRoom').addEventListener('click', () => {
       pending.set(msg.clientId, true);
       status($('#hostStatus'), '手机加入申请已收到，正在自动允许并连接', true);
       acceptJoin(msg.clientId);
-      void requestMic('host');
     } else if (msg.type === 'signal') {
       await handleHostSignal(msg.from, msg.data);
     } else if (msg.type === 'client-left') {
@@ -814,8 +813,6 @@ const bindLookZone = zone => {
 };
 document.querySelectorAll('.look-zone').forEach(bindLookZone);
 
-const requestMic = async () => false;
-const toggleMic = async () => false;
 $('#joinCode').addEventListener('input', e => e.target.value = e.target.value.replace(/[^A-Z0-9]/g, '').slice(0, 6));
 window.addEventListener('pagehide', sendBridgeFailsafe);
 </script>
