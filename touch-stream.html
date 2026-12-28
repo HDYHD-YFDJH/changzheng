@@ -515,6 +515,9 @@ $('#copyRoom').addEventListener('click', async () => {
 });
 
 const incomingRoom = query.get('room') || invite.get('room') || '';
+if (CONTROLLER_MODE && !incomingRoom) {
+  status($('#joinStatus'), '请先由主机创建房间，再打开主机复制的邀请链接');
+}
 if (incomingRoom) {
   const normalizedRoom = incomingRoom.replace(/[^A-Z0-9]/gi, '').slice(0, 6).toUpperCase();
   if (normalizedRoom.length === 6) {
