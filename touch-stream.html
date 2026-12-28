@@ -815,15 +815,30 @@ $('#join').addEventListener('click', () => {
   });
 });
 
+const phoneHaptic = pattern => {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
+  } catch {}
+};
+const buttonHaptic = (key, action) => {
+  if (action !== 'down') return;
+  const k = String(key || '').trim().toUpperCase();
+  phoneHaptic(k === 'START' || k === 'SELECT' ? 18 : (k === 'LB' || k === 'RB' ? 12 : 24));
+};
 document.querySelectorAll('.action-buttons i').forEach(btn => {
   const sendInput = action => {
-    if (joinControls?.readyState === 'open') {
-      joinControls.send(JSON.stringify({ type: 'input', key: btn.textContent, action }));
+    const channel = joinControls?.readyState === 'open' ? joinControls : null;
+    buttonHaptic(btn.textContent, action);
+    if (!channel) {
+      status($('#joinStatus'), '手柄通道未就绪，请先等待“手柄就绪”', false);
+      return;
     }
+    channel.send(JSON.stringify({ type: 'input', key: btn.textContent, action }));
   };
-  btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.setPointerCapture(e.pointerId); sendInput('down'); });
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.setPointerCapture?.(e.pointerId); sendInput('down'); });
   btn.addEventListener('pointerup', e => { e.preventDefault(); sendInput('up'); });
   btn.addEventListener('pointercancel', e => { e.preventDefault(); sendInput('up'); });
+  btn.addEventListener('lostpointercapture', e => { e.preventDefault(); sendInput('up'); });
 });
 
 const bindTouchStick = stick => {
@@ -834,7 +849,10 @@ const bindTouchStick = stick => {
   const flush = () => {
     frame = 0;
     const channel = joinAxes?.readyState === 'open' ? joinAxes : joinControls;
-    if (!pending || channel?.readyState !== 'open') return;
+    if (!pending || channel?.readyState !== 'open') {
+      if (pending) status($('#joinStatus'), '手柄通道未就绪，请先等待“手柄就绪”', false);
+      return;
+    }
     const [x, y] = pending; pending = null;
     channel.send(JSON.stringify({ type: 'input', axis: axisName + 'X', value: x }));
     channel.send(JSON.stringify({ type: 'input', axis: axisName + 'Y', value: y }));
