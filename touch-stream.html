@@ -5,7 +5,7 @@
   // Android WebView may reuse a cached HTML document. Add a one-time cache
   // buster on each fresh navigation so the online page is revalidated.
   (() => {
-    if (!/Android/i.test(navigator.userAgent)) return;
+    const ua = navigator.userAgent || '';\n    const isMobile = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);\n    if (!isMobile) return;
     const url = new URL(location.href);
     if (url.searchParams.has('tsv')) return;
     url.searchParams.set('tsv', String(Date.now()));
@@ -495,7 +495,7 @@ $('#createRoom').addEventListener('click', () => {
   socket.addEventListener('close', () => {
     if (hostSocket === socket) {
       hostSocket = null;
-      status($('#hostStatus'), '信令服务已断开');
+      status($('#hostStatus'), '信令已断开，请重新创建房间');
     }
   });
   socket.addEventListener('error', () => {
