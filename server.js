@@ -1,8 +1,12 @@
 import http from 'node:http';
 import { WebSocketServer, WebSocket } from 'ws';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.PORT || 8080);
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const rooms = new Map();
 const MAX_MESSAGE = 1_000_000;
 const id = () => crypto.randomBytes(6).toString('hex');
@@ -44,6 +48,15 @@ const getTurnCredentials = async () => {
   return data.v.iceServers;
 };
 const server = http.createServer(async (req, res) => {
+  const pathname = decodeURIComponent((req.url || '/').split('?')[0]);
+  if (req.method === 'GET' && (pathname === '/' || pathname === '/touch-stream.html')) {
+    const file = pathname === '/' ? path.join(ROOT, 'touch-stream.html') : path.join(ROOT, 'touch-stream.html');
+    if (fs.existsSync(file)) {
+      res.writeHead(200, {'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store'});
+      fs.createReadStream(file).pipe(res);
+      return;
+    }
+  }
   if (req.method === 'GET' && req.url?.split('?')[0] === '/turn-credentials') {
     res.setHeader('access-control-allow-origin', 'https://hdyhd-yfdjh.github.io');
     res.setHeader('cache-control', 'no-store');
