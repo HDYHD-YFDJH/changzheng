@@ -504,7 +504,15 @@ $('#copyRoom').addEventListener('click', async () => {
   const code = $('#roomCode').textContent;
   if (code === '------') return;
   try {
-    const url=new URL(location.pathname,location.origin);
+    let inviteOrigin = location.origin;
+    if (LAN_MODE && /^(localhost|127\\.)$/i.test(location.hostname) || LAN_MODE && location.hostname === 'localhost') {
+      try {
+        const info = await fetch('/lan-info', { cache: 'no-store' }).then(r => r.json());
+        const ip = Array.isArray(info.addresses) && info.addresses[0];
+        if (ip) inviteOrigin = location.protocol + '//' + ip + (location.port ? ':' + location.port : '');
+      } catch {}
+    }
+    const url=new URL(location.pathname,inviteOrigin);
     invite.set('room',code);
     url.hash=invite.toString();
     await navigator.clipboard.writeText(url.href);
