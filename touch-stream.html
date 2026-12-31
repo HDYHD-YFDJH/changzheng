@@ -1658,6 +1658,7 @@ const buttonHaptic = (key, action) => {
   phoneHaptic(k === 'START' || k === 'SELECT' ? 18 : (k === 'LB' || k === 'RB' ? 12 : 24));
 };
 document.querySelectorAll('.action-buttons i').forEach(btn => {
+  let activeButtonPointerId = null;
   const sendInput = action => {
     const channel = joinControls?.readyState === 'open' ? joinControls : null;
     buttonHaptic(btn.textContent, action);
@@ -1667,10 +1668,22 @@ document.querySelectorAll('.action-buttons i').forEach(btn => {
     }
     channel.send(JSON.stringify({ type: 'input', key: btn.textContent, action }));
   };
-  btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.setPointerCapture?.(e.pointerId); sendInput('down'); });
-  btn.addEventListener('pointerup', e => { e.preventDefault(); sendInput('up'); });
-  btn.addEventListener('pointercancel', e => { e.preventDefault(); sendInput('up'); });
-  btn.addEventListener('lostpointercapture', e => { e.preventDefault(); sendInput('up'); });
+  const release = e => {
+    if (e && e.pointerId != null && activeButtonPointerId !== null && e.pointerId !== activeButtonPointerId) return;
+    if (e) e.preventDefault();
+    activeButtonPointerId = null;
+    sendInput('up');
+  };
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (activeButtonPointerId !== null) return;
+    activeButtonPointerId = e.pointerId;
+    btn.setPointerCapture?.(e.pointerId);
+    sendInput('down');
+  }, { passive:false });
+  btn.addEventListener('pointerup', release, { passive:false });
+  btn.addEventListener('pointercancel', release, { passive:false });
+  btn.addEventListener('lostpointercapture', release, { passive:false });
 });
 
 const bindTouchStick = stick => {
