@@ -840,6 +840,17 @@ html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-chi
 html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(8),
 html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(8){left:75%!important;right:auto!important}
 </style>
+
+<style id="focus-layout-mirror-final">
+html.focus-mode .touch-pad>.stick[data-axis="left"]{left:max(24px,8vw)!important;right:auto!important;bottom:max(24px,8vh)!important}
+html.focus-mode .touch-pad>.right-stick{left:auto!important;right:calc(clamp(150px,28vw,220px) + 70px)!important;bottom:max(24px,8vh)!important}
+html.focus-mode .touch-pad>.action-buttons{right:max(24px,4vw)!important;bottom:max(24px,8vh)!important;width:clamp(150px,28vw,220px)!important;height:clamp(150px,28vw,220px)!important}
+html.focus-mode .touch-pad>.action-buttons i:nth-child(1){right:max(24px,4vw)!important;bottom:max(24px,8vh)!important}
+html.focus-mode .touch-pad>.action-buttons i:nth-child(2){right:max(24px,4vw)!important;bottom:calc(max(24px,8vh) + clamp(54px,8vw,76px))!important}
+html.focus-mode .touch-pad>.action-buttons i:nth-child(3){right:calc(max(24px,4vw) + clamp(54px,8vw,76px))!important;bottom:max(24px,8vh)!important}
+html.focus-mode .touch-pad>.action-buttons i:nth-child(4){right:calc(max(24px,4vw) + clamp(54px,8vw,76px))!important;bottom:calc(max(24px,8vh) + clamp(54px,8vw,76px))!important}
+@media (orientation:portrait){html.focus-mode .touch-pad>.right-stick{right:calc(clamp(140px,30vh,200px) + max(18px,env(safe-area-inset-right)) + 24px)!important;bottom:max(8px,env(safe-area-inset-bottom) + 8px)!important}}
+</style>
 </head>
 <body>
   <div class="noise"></div>
