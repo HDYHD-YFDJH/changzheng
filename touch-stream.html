@@ -907,6 +907,7 @@ html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>#setting
         <div class="button-row"><button id="createRoom" class="btn primary">创建房间</button><button id="capture" class="btn secondary" disabled>选择游戏画面</button><select id="qualityPreset" class="quality-select" aria-label="串流画质"><option value="adaptive" selected>自适应高画质 / 低延迟</option><option value="low">低延迟 540p / 40fps</option><option value="balanced">平衡 720p / 40fps</option><option value="clear">清晰 900p / 30fps</option></select></div>
         <div id="pendingJoins" class="pending-joins" hidden><div class="pending-title">待确认的手机</div><div id="pendingList"></div></div>
         <div id="hostStatus" class="status"><span class="dot"></span> 等待创建房间</div>
+        <div id="hostQualityStatus" class="bridge-status ok"><span class="dot"></span> 画质自适应待命</div>
         
         <div id="bridgeStatus" class="bridge-status"><span class="dot"></span> vJoy 桥接：未连接（仅本机 127.0.0.1:8765）</div>
         <video id="preview" class="preview" autoplay muted playsinline></video>
@@ -1052,6 +1053,15 @@ const signalError = (el, msg) => {
 };
 const bridgeStatus = (text, level = '') => {
   const el = $('#bridgeStatus');
+  el.textContent = '';
+  const dot = document.createElement('span');
+  dot.className = 'dot';
+  el.append(dot, ' ' + text);
+  el.className = 'bridge-status' + (level ? ' ' + level : '');
+};
+const qualityStatus = (text, level = 'ok') => {
+  const el = $('#hostQualityStatus');
+  if (!el) return;
   el.textContent = '';
   const dot = document.createElement('span');
   dot.className = 'dot';
@@ -1304,7 +1314,7 @@ const startHostPeer = async id => {
           params.degradationPreference = 'maintain-framerate';
           await sender.setParameters(params).catch(() => {});
         }
-        status($('#hostStatus'), limited ? '网络拥堵，已自动降码率保流畅' : (pc.adaptiveLevel === 0 ? '自适应高画质已恢复' : '自适应模式运行中'), true);
+        qualityStatus(limited ? '网络拥堵，已自动降码率保流畅' : (pc.adaptiveLevel === 0 ? '自适应高画质已恢复' : '自适应模式运行中'));
       }
     } catch {}
   }, 1000);
