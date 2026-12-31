@@ -954,7 +954,7 @@ const joinSignal = message => {
   try { send(joinSocket, message); } catch { status($('#joinStatus'), '信令连接已断开'); }
 };
 const startHostPeer = async id => {
-  if ((!CONTROLLER_MODE && !hostStream) || !accepted.has(id)) return;
+  if (!accepted.has(id)) return;
   if (!CONTROLLER_MODE) await ensureCloudTurn();
   closeHostPeer(id);
   const pc = new RTCPeerConnection(RTC_CONFIG);
@@ -1086,8 +1086,8 @@ const acceptJoin = id => {
   accepted.add(id);
   renderPending();
   hostSignal({ type: 'accept', clientId: id });
-  status($('#hostStatus'), CONTROLLER_MODE ? '已允许手机加入，正在建立手柄连接' : (hostStream ? '已允许手机加入，正在发送画面' : '已允许手机加入，等待选择游戏画面'), true);
-  if (CONTROLLER_MODE || hostStream) startHostPeer(id);
+  status($('#hostStatus'), CONTROLLER_MODE || !hostStream ? '已允许手机加入，正在建立手柄连接（画面可稍后选择）' : '已允许手机加入，正在发送画面', true);
+  startHostPeer(id);
 };
 const removeGuest = id => {
   pending.delete(id);
