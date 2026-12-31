@@ -1080,9 +1080,25 @@ const removeGuest = id => {
 
 document.querySelectorAll('[data-scroll]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.scroll)?.scrollIntoView({behavior:'smooth'})));
 
+
+const ROOM_STORAGE_KEY = 'touchstream.host.room.v2';
+const readSavedRoom = () => {
+  try {
+    const value = String(localStorage.getItem(ROOM_STORAGE_KEY) || '').trim().toUpperCase();
+    return /^[A-Z0-9]{6}$/.test(value) ? value : '';
+  } catch { return ''; }
+};
+const saveRoom = code => {
+  try { localStorage.setItem(ROOM_STORAGE_KEY, String(code || '').trim().toUpperCase()); } catch {}
+};
+const clearSavedRoom = () => {
+  try { localStorage.removeItem(ROOM_STORAGE_KEY); } catch {}
+};
+
 $('#createRoom').addEventListener('click', () => {
   resetHost();
-  const code = makeCode();
+  const code = readSavedRoom() || makeCode();
+  saveRoom(code);
   $('#roomCode').textContent = code;
   status($('#hostStatus'), LAN_MODE ? '正在连接局域网房间服务…' : '正在连接 Railway 房间服务…');
   let socket;
@@ -1096,6 +1112,7 @@ $('#createRoom').addEventListener('click', () => {
     const msg = parse(event.data);
     if (!msg) return;
     if (msg.type === 'created') {
+      saveRoom(code);
       $('#capture').disabled = false;
       if(privateTurn) $('#copyRoom').textContent='复制邀请链接';
       status($('#hostStatus'), '房间已创建，手机加入后会自动接入', true);
@@ -1108,6 +1125,12 @@ $('#createRoom').addEventListener('click', () => {
     } else if (msg.type === 'client-left') {
       removeGuest(msg.clientId);
     } else if (msg.type === 'error') {
+      if (msg.code === 'taken' && readSavedRoom() === code) {
+        clearSavedRoom();
+        try { socket.close(); } catch {}
+        setTimeout(() => $('#createRoom').click(), 120);
+        return;
+      }
       signalError($('#hostStatus'), msg.code);
     }
   });
@@ -1121,6 +1144,16 @@ $('#createRoom').addEventListener('click', () => {
     if (hostSocket === socket) status($('#hostStatus'), '无法连接信令服务，请检查网络');
   });
 });
+
+
+if (!CONTROLLER_MODE) {
+  const savedRoom = readSavedRoom();
+  if (savedRoom) {
+    $('#roomCode').textContent = savedRoom;
+    status($('#hostStatus'), '正在恢复上次房间…', true);
+    setTimeout(() => $('#createRoom')?.click(), 120);
+  }
+}
 
 $('#copyRoom').addEventListener('click', async () => {
   const code = $('#roomCode').textContent;
