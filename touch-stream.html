@@ -40,6 +40,30 @@
 .phone-preview.has-stream .action-buttons{grid-template-columns:repeat(2,48px);gap:6px;flex:none}.phone-preview.has-stream .action-buttons{transform:scale(var(--button-scale,1));transform-origin:right center}.phone-preview:fullscreen .mobile-settings-btn{position:fixed;top:16px;left:16px}.phone-preview.has-stream .stick{transform-origin:left center}
 .phone-preview.has-stream .action-buttons i{width:48px;height:48px;font:700 17px system-ui;color:white;background:#152646aa;touch-action:none;user-select:none}
 .action-buttons i:active{background:#207775!important}
+/* Touch reliability: keep sticks above the camera gesture layer in mobile/WebView.
+   The gesture layer remains active everywhere else, but never steals joystick hit tests. */
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad,
+html.focus-mode #phonePreview>.phone-screen>.touch-pad{
+  pointer-events:none!important;
+  z-index:10!important;
+}
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.stick,
+html.focus-mode #phonePreview>.phone-screen>.touch-pad>.stick{
+  pointer-events:auto!important;
+  z-index:12!important;
+  touch-action:none!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+}
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons,
+html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons{
+  pointer-events:auto!important;
+  z-index:12!important;
+}
+html.minimal-mode #phonePreview>.phone-screen>.look-zone,
+html.focus-mode #phonePreview>.phone-screen>.look-zone{
+  z-index:2!important;
+}
 </style>
 <style id="ios-compat-css">
 html.ios-client,html.ios-client body{min-height:100%;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -1320,6 +1344,9 @@ const bindTouchStick = stick => {
   const axisName = stick.dataset.axis === 'right' ? 'right' : 'left';
   let pending = null;
   let frame = 0;
+  // Track the active pointer explicitly. Some Android WebViews report buttons=0 and
+  // pressure=0 for touch moves even while the finger is down.
+  let activePointerId = null;
   const flush = () => {
     frame = 0;
     const channel = joinAxes?.readyState === 'open' ? joinAxes : joinControls;
@@ -1344,12 +1371,29 @@ const bindTouchStick = stick => {
     knob.style.transform = 'translate(' + (x * max) + 'px,' + (y * max) + 'px)';
     sendAxis(x, y);
   };
-  const reset = event => { event.preventDefault(); knob.style.transform = 'translate(0,0)'; pending = null; sendAxis(0, 0); };
-  stick.addEventListener('pointerdown', event => { event.preventDefault(); stick.setPointerCapture?.(event.pointerId); move(event); });
-  stick.addEventListener('pointermove', event => { if (event.buttons || event.pressure > 0) { event.preventDefault(); move(event); } });
-  stick.addEventListener('pointerup', reset);
-  stick.addEventListener('pointercancel', reset);
-  stick.addEventListener('lostpointercapture', reset);
+  const reset = event => {
+    if (event) event.preventDefault();
+    activePointerId = null;
+    knob.style.transform = 'translate(0,0)';
+    pending = null;
+    sendAxis(0, 0);
+  };
+  stick.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    activePointerId = event.pointerId;
+    stick.setPointerCapture?.(event.pointerId);
+    move(event);
+  }, { passive:false });
+  stick.addEventListener('pointermove', event => {
+    if (event.pointerId !== activePointerId) return;
+    event.preventDefault();
+    move(event);
+  }, { passive:false });
+  stick.addEventListener('pointerup', reset, { passive:false });
+  stick.addEventListener('pointercancel', reset, { passive:false });
+  stick.addEventListener('lostpointercapture', event => {
+    if (activePointerId !== null) reset(event);
+  }, { passive:false });
 };
 document.querySelectorAll('.stick').forEach(bindTouchStick);
 
