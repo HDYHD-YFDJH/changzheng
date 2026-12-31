@@ -1746,6 +1746,8 @@ const bindLookZone = zone => {
     if (!frame) frame = requestAnimationFrame(flush);
   };
   const reset = event => {
+    // Ignore release/cancel events from an unrelated touch pointer.
+    if (event && event.pointerId != null && pointerId !== null && event.pointerId !== pointerId) return;
     if (event) event.preventDefault();
     pointerId = null;
     pending = [0, 0];
