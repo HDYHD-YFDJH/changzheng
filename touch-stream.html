@@ -719,6 +719,25 @@ html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-chi
 html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(8),
 html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(8){left:75%!important}
 </style>
+<style id="mobile-gamepad-final-spacing">
+/* Final clearance: pull the right stick left/down and move the utility row right. */
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.stick[data-axis="right"],
+html.focus-mode #phonePreview>.phone-screen>.touch-pad>.stick[data-axis="right"]{
+  right:calc(clamp(150px,28vw,220px) + 78px)!important;
+  bottom:max(10px,env(safe-area-inset-bottom) + 10px)!important;
+}
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(n+5),
+html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(n+5){
+  transform:translateX(28px)!important;
+}
+@media (orientation:portrait){
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.stick[data-axis="right"],
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.stick[data-axis="right"]{
+    right:calc(clamp(150px,28vh,200px) + 64px)!important;
+    bottom:max(8px,env(safe-area-inset-bottom) + 8px)!important;
+  }
+}
+</style>
 </head>
 <body>
   <div class="noise"></div>
