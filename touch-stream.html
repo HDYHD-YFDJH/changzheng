@@ -577,6 +577,54 @@ html.focus-mode #phonePreview>#mobileSettings::after{content:'⚙';font-size:22p
   html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons{width:132px!important;height:176px!important;grid-auto-rows:36px!important}
 }
 </style>
+
+<style id="portrait-landscape-controller">
+/* Controller-only portrait fallback: render the whole control surface sideways without requesting native fullscreen/orientation lock. */
+@media screen and (orientation:portrait){
+  html.minimal-mode #phonePreview,
+  html.focus-mode #phonePreview{
+    left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+    inset:auto!important;
+    width:100dvh!important;height:100dvw!important;
+    min-width:100dvh!important;min-height:100dvw!important;
+    max-width:100dvh!important;max-height:100dvw!important;
+    transform:translate(-50%,-50%) rotate(90deg)!important;
+    transform-origin:center center!important;
+  }
+  html.minimal-mode #phonePreview>.phone-screen,
+  html.focus-mode #phonePreview>.phone-screen{
+    width:100%!important;height:100%!important;
+    min-width:0!important;min-height:0!important;
+    transform:none!important;
+  }
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad,
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad{
+    width:100%!important;height:100%!important;inset:0!important;
+  }
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.stick,
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.stick{
+    width:clamp(82px,18vh,132px)!important;
+    height:clamp(82px,18vh,132px)!important;
+  }
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.stick[data-axis="right"],
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.stick[data-axis="right"]{
+    right:clamp(164px,23vh,250px)!important;
+  }
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons,
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons{
+    width:clamp(128px,18vh,180px)!important;
+    height:clamp(168px,25vh,220px)!important;
+    grid-auto-rows:clamp(30px,5vh,48px)!important;
+    gap:clamp(5px,1vh,10px)!important;
+  }
+  html.minimal-mode #phonePreview>.phone-screen>.look-zone,
+  html.focus-mode #phonePreview>.phone-screen>.look-zone{
+    inset:0 0 0 35%!important;
+    width:auto!important;height:auto!important;
+    transform:none!important;
+  }
+}
+</style>
 </head>
 <body>
   <div class="noise"></div>
