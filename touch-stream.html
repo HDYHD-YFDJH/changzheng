@@ -758,6 +758,7 @@ const pending = new Map();
 const accepted = new Set();
 const hostPcs = new Map();
 const BRIDGE_URL = 'http://127.0.0.1:8765/input';
+const BRIDGE_HEALTH_URL = 'http://127.0.0.1:8765/health';
 const updateMicButton = (id, enabled, label) => { const el = $(id); if (el) el.textContent = label + (enabled ? '：已开启' : '：关闭（点击授权）'); };
 const applyMicToPeers = (peers, stream, enabled) => { const track = stream?.getAudioTracks?.()[0] || null; for (const pc of peers) { if (pc.micTransceiver) pc.micTransceiver.sender.replaceTrack(enabled ? track : null).catch(() => {}); } };
 const BRIDGE_BUTTONS = new Set(['A', 'B', 'X', 'Y', 'LB', 'RB', 'START', 'SELECT']);
@@ -801,6 +802,23 @@ const bridgeStatus = (text, level = '') => {
   el.append(dot, ' ' + text);
   el.className = 'bridge-status' + (level ? ' ' + level : '');
 };
+const probeBridge = async () => {
+  if (CONTROLLER_MODE) return;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 1200);
+  try {
+    const response = await fetch(BRIDGE_HEALTH_URL, { method: 'GET', mode: 'cors', cache: 'no-store', signal: controller.signal });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    bridgeStatus('vJoy 桥接：已连接 · 127.0.0.1:8765', 'ok');
+  } catch {
+    bridgeStatus('vJoy 桥接：未连接 · 请启动 127.0.0.1:8765', 'error');
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+probeBridge();
+setInterval(probeBridge, 3000);
+
 const sendBridgeFailsafe = () => {
   const messages = [
     { type: 'input', axis: 'leftX', value: 0 },
