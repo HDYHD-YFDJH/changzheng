@@ -1030,7 +1030,7 @@ const createJoinPeer = () => {
     $('#phonePreview').classList.add('has-stream');
     $('#remoteVideo').play().catch(() => status($('#joinStatus'), '已连接画面，点击视频以播放声音', true));
     status($('#joinStatus'), '已连接主机画面', true);
-    enterPhoneFullscreen();
+    if (MINIMAL_MODE) setFocusMode(true);
   };
   joinPc.ondatachannel = event => {
     if (event.channel.label === 'controls') {
