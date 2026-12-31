@@ -738,6 +738,61 @@ html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-chi
   }
 }
 </style>
+<style id="layout-benchmark-final">
+/* Final ergonomic touch layout: separate thumb zones and utility row. */
+html.minimal-mode .touch-pad > .stick[data-axis="left"]{
+  left:max(24px,8vw)!important;
+  right:auto!important;
+  bottom:max(24px,8vh)!important;
+}
+html.minimal-mode .touch-pad > .right-stick{
+  left:58%!important;
+  right:auto!important;
+  bottom:max(24px,8vh)!important;
+}
+html.minimal-mode .touch-pad > .action-buttons i:nth-child(1){
+  right:max(24px,4vw)!important;
+  bottom:max(24px,8vh)!important;
+}
+html.minimal-mode .touch-pad > .action-buttons i:nth-child(2){
+  right:max(24px,4vw)!important;
+  bottom:calc(max(24px,8vh) + clamp(54px,8vw,76px))!important;
+}
+html.minimal-mode .touch-pad > .action-buttons i:nth-child(3){
+  right:calc(max(24px,4vw) + clamp(54px,8vw,76px))!important;
+  bottom:max(24px,8vh)!important;
+}
+html.minimal-mode .touch-pad > .action-buttons i:nth-child(4){
+  right:calc(max(24px,4vw) + clamp(54px,8vw,76px))!important;
+  bottom:calc(max(24px,8vh) + clamp(54px,8vw,76px))!important;
+}
+html.minimal-mode .touch-pad > .action-buttons i:nth-child(5),
+html.minimal-mode .touch-pad > .action-buttons i:nth-child(6),
+html.minimal-mode .touch-pad > .action-buttons i:nth-child(7),
+html.minimal-mode .touch-pad > .action-buttons i:nth-child(8){
+  right:auto!important;
+  top:max(16px,env(safe-area-inset-top))!important;
+}
+html.minimal-mode .touch-pad > .action-buttons i:nth-child(5),
+html.minimal-mode .touch-pad > .action-buttons i:nth-child(7){
+  left:70%!important;
+}
+html.minimal-mode .touch-pad > .action-buttons i:nth-child(6),
+html.minimal-mode .touch-pad > .action-buttons i:nth-child(8){
+  left:85%!important;
+}
+html.minimal-mode .touch-pad > .action-buttons i:nth-child(7),
+html.minimal-mode .touch-pad > .action-buttons i:nth-child(8){
+  top:calc(max(16px,env(safe-area-inset-top)) + clamp(42px,6vw,58px))!important;
+}
+@media (orientation:portrait){
+  html.minimal-mode .touch-pad > .right-stick{left:auto!important;right:150px!important;bottom:18px!important}
+  html.minimal-mode .touch-pad > .action-buttons i:nth-child(5),
+  html.minimal-mode .touch-pad > .action-buttons i:nth-child(7){left:58%!important}
+  html.minimal-mode .touch-pad > .action-buttons i:nth-child(6),
+  html.minimal-mode .touch-pad > .action-buttons i:nth-child(8){left:82%!important}
+}
+</style>
 </head>
 <body>
   <div class="noise"></div>
