@@ -702,6 +702,23 @@ html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-chi
   html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons{width:clamp(140px,30vh,200px)!important;height:clamp(140px,30vh,200px)!important}
 }
 </style>
+<style id="mobile-gamepad-ergo-spacing">
+/* Four small utility buttons use a strict four-column row so none overlap. */
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(n+5),
+html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(n+5){
+  width:calc(25% - 4px)!important;min-width:0!important;max-width:none!important;
+  height:30px!important;min-height:30px!important;top:calc(-30px - 12px)!important;
+  right:auto!important;transform:none!important;
+}
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(5),
+html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(5){left:0!important}
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(6),
+html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(6){left:25%!important}
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(7),
+html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(7){left:50%!important}
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(8),
+html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(8){left:75%!important}
+</style>
 </head>
 <body>
   <div class="noise"></div>
