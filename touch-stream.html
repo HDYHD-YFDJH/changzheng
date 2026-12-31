@@ -323,7 +323,7 @@ html.minimal-mode .action-buttons i:nth-child(6){right:0}
 html.minimal-mode .action-buttons i:nth-child(7){left:50%;transform:translateX(-110%)}
 html.minimal-mode .action-buttons i:nth-child(8){left:50%;transform:translateX(10%)}
 html.minimal-mode .mobile-settings-btn{display:block!important;position:fixed!important;top:max(10px,env(safe-area-inset-top) + 8px)!important;left:max(10px,env(safe-area-inset-left) + 8px)!important;width:34px!important;height:34px!important;z-index:20!important;pointer-events:auto!important}
-html.minimal-mode #phonePreview>.fullscreen-btn{position:fixed!important;top:max(10px,env(safe-area-inset-top) + 8px)!important;right:max(10px,env(safe-area-inset-right) + 8px)!important;width:38px!important;height:34px!important;z-index:20!important;pointer-events:auto!important}
+html.minimal-mode #phonePreview>.fullscreen-btn,html.minimal-mode #phonePreview>button[aria-label="进入全屏"]{position:fixed!important;top:max(10px,env(safe-area-inset-top) + 8px)!important;right:max(10px,env(safe-area-inset-right) + 8px)!important;width:38px!important;height:34px!important;z-index:20!important;pointer-events:auto!important}
 html.minimal-mode .settings-sheet{position:fixed!important;inset:0!important;z-index:30!important}
 @media(max-width:700px) and (orientation:portrait){html.minimal-mode #phonePreview:before{content:'请将手机横屏使用';position:fixed;inset:0;z-index:19;display:grid;place-items:center;color:#67e6d8;background:#05070cee;font:600 18px system-ui,sans-serif;pointer-events:none}}
 @media (pointer:coarse){html.minimal-mode .action-buttons i,html.minimal-mode .stick{touch-action:none}}
