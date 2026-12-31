@@ -868,7 +868,7 @@ const ensureJoinPeer = async socket => {
   if (joinPc) return joinPc;
   if (joinPeerPromise) return joinPeerPromise;
   const promise = (async () => {
-    if (!CONTROLLER_MODE) await ensureCloudTurn();
+    if (!LAN_MODE) await ensureCloudTurn();
     if (joinSocket !== socket) return null;
     if (!joinPc) createJoinPeer();
     return joinPc;
