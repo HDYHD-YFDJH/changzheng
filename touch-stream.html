@@ -568,7 +568,6 @@ const handleHostSignal = async (id, data) => {
 const acceptJoin = id => {
   if (!pending.has(id) || !hostSocket) return;
   pending.delete(id);
-  hideJoinModal();
   accepted.add(id);
   renderPending();
   hostSignal({ type: 'accept', clientId: id });
