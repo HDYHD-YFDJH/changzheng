@@ -818,6 +818,28 @@ html.minimal-mode .touch-pad > .action-buttons i:nth-child(8){
   }
 }
 </style>
+
+<style id="utility-row-clearance-final">
+/* Keep LB/RB/START/SELECT inside the action panel; cancel older translate offsets. */
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(n+5),
+html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(n+5){
+  transform:none!important;
+  top:calc(-30px - 12px)!important;
+  width:calc(25% - 4px)!important;
+  min-width:28px!important;
+  max-width:none!important;
+  height:30px!important;
+  min-height:30px!important;
+}
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(5),
+html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(5){left:0!important;right:auto!important}
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(6),
+html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(6){left:25%!important;right:auto!important}
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(7),
+html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(7){left:50%!important;right:auto!important}
+html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(8),
+html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(8){left:75%!important;right:auto!important}
+</style>
 </head>
 <body>
   <div class="noise"></div>
