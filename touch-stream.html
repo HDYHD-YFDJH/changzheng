@@ -1680,7 +1680,8 @@ document.querySelectorAll('.action-buttons i').forEach(btn => {
     channel.send(JSON.stringify({ type: 'input', key: btn.textContent, action }));
   };
   const release = e => {
-    if (e && e.pointerId != null && activeButtonPointerId !== null && e.pointerId !== activeButtonPointerId) return;
+    if (activeButtonPointerId === null) return;
+    if (e && e.pointerId != null && e.pointerId !== activeButtonPointerId) return;
     if (e) e.preventDefault();
     activeButtonPointerId = null;
     sendInput('up');
@@ -1730,9 +1731,10 @@ const bindTouchStick = stick => {
     sendAxis(x, y);
   };
   const reset = event => {
-    // Ignore pointer-up/cancel events from a different finger. Without this guard,
-    // a second touch could release the active stick and make it snap back.
-    if (event && event.pointerId != null && activePointerId !== null && event.pointerId !== activePointerId) return;
+    // Ignore duplicate or unrelated release events. Without this guard,
+    // another touch could release the active stick and make it snap back.
+    if (activePointerId === null) return;
+    if (event && event.pointerId != null && event.pointerId !== activePointerId) return;
     if (event) event.preventDefault();
     activePointerId = null;
     knob.style.transform = 'translate(0,0)';
@@ -1812,8 +1814,9 @@ const bindLookZone = zone => {
     if (!frame) frame = requestAnimationFrame(flush);
   };
   const reset = event => {
-    // Ignore release/cancel events from an unrelated touch pointer.
-    if (event && event.pointerId != null && pointerId !== null && event.pointerId !== pointerId) return;
+    // Ignore duplicate or unrelated release events.
+    if (pointerId === null) return;
+    if (event && event.pointerId != null && event.pointerId !== pointerId) return;
     if (event) event.preventDefault();
     pointerId = null;
     pending = [0, 0];
