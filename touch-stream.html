@@ -1652,6 +1652,9 @@ const bindTouchStick = stick => {
     sendAxis(x, y);
   };
   const reset = event => {
+    // Ignore pointer-up/cancel events from a different finger. Without this guard,
+    // a second touch could release the active stick and make it snap back.
+    if (event && event.pointerId != null && activePointerId !== null && event.pointerId !== activePointerId) return;
     if (event) event.preventDefault();
     activePointerId = null;
     knob.style.transform = 'translate(0,0)';
