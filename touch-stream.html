@@ -851,6 +851,34 @@ html.focus-mode .touch-pad>.action-buttons i:nth-child(3){right:calc(max(24px,4v
 html.focus-mode .touch-pad>.action-buttons i:nth-child(4){right:calc(max(24px,4vw) + clamp(54px,8vw,76px))!important;bottom:calc(max(24px,8vh) + clamp(54px,8vw,76px))!important}
 @media (orientation:portrait){html.focus-mode .touch-pad>.right-stick{right:calc(clamp(140px,30vh,200px) + max(18px,env(safe-area-inset-right)) + 24px)!important;bottom:max(8px,env(safe-area-inset-bottom) + 8px)!important}}
 </style>
+
+<style id="desktop-host-preview-css">
+/* Desktop host: keep the JOIN panel useful without showing the phone's interactive preview card. */
+html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview{
+  min-height:190px!important;
+  height:190px!important;
+  display:grid!important;
+  place-items:center!important;
+  background:linear-gradient(145deg,#101b33,#0a101f)!important;
+  border:1px solid #2b3b5d!important;
+  overflow:hidden!important;
+}
+html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview::before{
+  content:'手机控制器预览\\A 等待手机加入房间';
+  white-space:pre;
+  text-align:center;
+  color:#7182a6;
+  font:500 13px/1.8 'DM Mono',monospace;
+  letter-spacing:.03em;
+}
+html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>.phone-screen,
+html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>#remoteVideo,
+html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>#remoteAudio,
+html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>#mobileSettings,
+html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>#settingsSheet{
+  display:none!important;
+}
+</style>
 </head>
 <body>
   <div class="noise"></div>
