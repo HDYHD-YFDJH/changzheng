@@ -166,6 +166,98 @@ html.minimal-mode .phone-screen {
   pointer-events: none !important;
 }
 </style>
+
+<style id="controller-layout-ergo">
+/* 人体工学横屏布局：双手握持时，左右摇杆在拇指自然落点，ABXY 在右拇指区，肩键/菜单键在上沿。 */
+.phone-preview .touch-pad,
+.minimal-mode .touch-pad{
+  position:absolute!important;inset:0!important;display:block!important;
+  pointer-events:none!important;z-index:4!important;
+}
+.phone-preview .touch-pad>.stick,
+.minimal-mode .touch-pad>.stick{
+  position:absolute!important;width:clamp(78px,14vw,108px)!important;
+  height:clamp(78px,14vw,108px)!important;min-width:78px;
+  pointer-events:auto!important;z-index:5;
+  background:radial-gradient(circle at 50% 48%,#21365dcc,#0d172dcc);
+  border:2px solid #7188b8;box-shadow:0 8px 24px #0008,inset 0 0 0 8px #142442;
+}
+.phone-preview .touch-pad>.stick b,
+.minimal-mode .touch-pad>.stick b{
+  width:clamp(28px,4.5vw,38px)!important;height:clamp(28px,4.5vw,38px)!important;
+  left:calc(50% - clamp(14px,2.25vw,19px))!important;
+  top:calc(50% - clamp(14px,2.25vw,19px))!important;
+  background:linear-gradient(145deg,#8feee5,#4db9bb);
+  box-shadow:0 3px 9px #0008;
+}
+.phone-preview .touch-pad>.stick[data-axis="left"],
+.minimal-mode .touch-pad>.stick[data-axis="left"]{
+  left:max(20px,7vw)!important;bottom:max(22px,8vh)!important;
+}
+.phone-preview .touch-pad>.right-stick,
+.minimal-mode .touch-pad>.right-stick{
+  display:block!important;left:52%!important;right:auto!important;
+  bottom:max(22px,8vh)!important;
+}
+.phone-preview .touch-pad>.action-buttons,
+.minimal-mode .touch-pad>.action-buttons{
+  position:absolute!important;inset:0!important;display:block!important;
+  pointer-events:none!important;transform:none!important;
+}
+.phone-preview .touch-pad>.action-buttons i,
+.minimal-mode .touch-pad>.action-buttons i{
+  position:absolute!important;display:grid!important;place-items:center!important;
+  pointer-events:auto!important;user-select:none!important;
+  width:clamp(48px,7vw,64px)!important;height:clamp(48px,7vw,64px)!important;
+  border:2px solid #7188b8!important;border-radius:50%!important;
+  background:linear-gradient(145deg,#1d355bcc,#101b31dd)!important;
+  color:#f5f7ff!important;font:700 clamp(15px,2.2vw,20px) system-ui!important;
+  box-shadow:0 6px 16px #0008;
+}
+.phone-preview .touch-pad>.action-buttons i:nth-child(1),
+.minimal-mode .touch-pad>.action-buttons i:nth-child(1){right:max(22px,5vw)!important;bottom:max(22px,8vh)!important}
+.phone-preview .touch-pad>.action-buttons i:nth-child(2),
+.minimal-mode .touch-pad>.action-buttons i:nth-child(2){right:max(22px,5vw)!important;bottom:calc(max(22px,8vh) + clamp(54px,8vw,76px))!important}
+.phone-preview .touch-pad>.action-buttons i:nth-child(3),
+.minimal-mode .touch-pad>.action-buttons i:nth-child(3){right:calc(max(22px,5vw) + clamp(54px,8vw,76px))!important;bottom:max(22px,8vh)!important}
+.phone-preview .touch-pad>.action-buttons i:nth-child(4),
+.minimal-mode .touch-pad>.action-buttons i:nth-child(4){right:calc(max(22px,5vw) + clamp(54px,8vw,76px))!important;bottom:calc(max(22px,8vh) + clamp(54px,8vw,76px))!important}
+.phone-preview .touch-pad>.action-buttons i:nth-child(5),
+.phone-preview .touch-pad>.action-buttons i:nth-child(6),
+.minimal-mode .touch-pad>.action-buttons i:nth-child(5),
+.minimal-mode .touch-pad>.action-buttons i:nth-child(6){
+  top:max(18px,5vh)!important;width:clamp(58px,9vw,92px)!important;height:clamp(28px,5vw,38px)!important;border-radius:14px!important;font-size:clamp(12px,1.8vw,16px)!important
+}
+.phone-preview .touch-pad>.action-buttons i:nth-child(5),
+.minimal-mode .touch-pad>.action-buttons i:nth-child(5){left:max(22px,5vw)!important}
+.phone-preview .touch-pad>.action-buttons i:nth-child(6),
+.minimal-mode .touch-pad>.action-buttons i:nth-child(6){right:max(22px,5vw)!important}
+.phone-preview .touch-pad>.action-buttons i:nth-child(7),
+.phone-preview .touch-pad>.action-buttons i:nth-child(8),
+.minimal-mode .touch-pad>.action-buttons i:nth-child(7),
+.minimal-mode .touch-pad>.action-buttons i:nth-child(8){
+  top:max(20px,5vh)!important;width:clamp(48px,7vw,64px)!important;height:clamp(28px,4.5vw,36px)!important;border-radius:12px!important;font-size:clamp(10px,1.5vw,13px)!important
+}
+.phone-preview .touch-pad>.action-buttons i:nth-child(7),
+.minimal-mode .touch-pad>.action-buttons i:nth-child(7){left:calc(50% - clamp(72px,10vw,100px))!important}
+.phone-preview .touch-pad>.action-buttons i:nth-child(8),
+.minimal-mode .touch-pad>.action-buttons i:nth-child(8){left:calc(50% + clamp(8px,2vw,20px))!important}
+.phone-preview .look-zone{inset:25% 0 27% 28%!important;z-index:1!important}
+.minimal-mode .look-zone{inset:20% 0 25% 28%!important;z-index:1!important}
+@media (orientation:portrait){
+  .phone-preview .touch-pad>.stick[data-axis="left"],.minimal-mode .touch-pad>.stick[data-axis="left"]{left:14px!important;bottom:14px!important}
+  .phone-preview .touch-pad>.right-stick,.minimal-mode .touch-pad>.right-stick{left:auto!important;right:132px!important;bottom:14px!important}
+  .phone-preview .touch-pad>.action-buttons i:nth-child(1),.minimal-mode .touch-pad>.action-buttons i:nth-child(1){right:14px!important;bottom:14px!important}
+  .phone-preview .touch-pad>.action-buttons i:nth-child(2),.minimal-mode .touch-pad>.action-buttons i:nth-child(2){right:14px!important;bottom:68px!important}
+  .phone-preview .touch-pad>.action-buttons i:nth-child(3),.minimal-mode .touch-pad>.action-buttons i:nth-child(3){right:68px!important;bottom:14px!important}
+  .phone-preview .touch-pad>.action-buttons i:nth-child(4),.minimal-mode .touch-pad>.action-buttons i:nth-child(4){right:68px!important;bottom:68px!important}
+  .phone-preview .touch-pad>.action-buttons i:nth-child(5),.minimal-mode .touch-pad>.action-buttons i:nth-child(5){left:12px!important;top:12px!important}
+  .phone-preview .touch-pad>.action-buttons i:nth-child(6),.minimal-mode .touch-pad>.action-buttons i:nth-child(6){right:12px!important;top:12px!important}
+  .phone-preview .touch-pad>.action-buttons i:nth-child(7),.minimal-mode .touch-pad>.action-buttons i:nth-child(7){left:calc(50% - 70px)!important;top:12px!important}
+  .phone-preview .touch-pad>.action-buttons i:nth-child(8),.minimal-mode .touch-pad>.action-buttons i:nth-child(8){left:calc(50% + 6px)!important;top:12px!important}
+  .phone-preview .look-zone,.minimal-mode .look-zone{inset:20% 0 25% 30%!important}
+}
+</style>
 </head>
 <body>
   <div class="noise"></div>
