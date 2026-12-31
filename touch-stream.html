@@ -931,7 +931,7 @@ html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>#setting
         <div class="join-row"><input id="joinCode" maxlength="6" placeholder="例如 A7K2Q9" autocomplete="off" /><button id="join" class="btn primary">加入</button></div>
         <div id="joinStatus" class="status"><span class="dot"></span> 尚未加入房间</div>
         
-        <div id="phonePreview" class="phone-preview"><video id="remoteVideo" class="remote-video" autoplay playsinline></video><audio id="remoteAudio" autoplay></audio><div class="phone-screen"><div class="screen-top">Touch Stream <span>●</span></div><div class="screen-copy">等待主机画面…</div><div class="look-settings"><label for="lookSensitivity">镜头</label><input id="lookSensitivity" aria-label="镜头拖动灵敏度" type="range" min="0.1" max="10" step="0.1" value="1.8"><output id="lookSensitivityValue">1.8x</output></div><div class="look-zone" aria-label="拖动屏幕转视角"></div><div class="touch-pad"><div class="stick" data-axis="left" aria-label="左摇杆"><b></b></div><div class="stick right-stick" data-axis="right" aria-label="右摇杆"><b></b></div><div class="action-buttons"><i>A</i><i>B</i><i>X</i><i>Y</i><i>LB</i><i>RB</i><i>START</i><i>SELECT</i></div></div></div><button id="mobileSettings" class="mobile-settings-btn" type="button" aria-label="触控设置" title="触控设置">⚙ 设置</button><div id="settingsSheet" class="settings-sheet" hidden><div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><h3 id="settingsTitle">触控设置</h3><p>只影响手机控制手感，设置保存在本机浏览器。</p><div class="setting-row"><label for="stickSensitivity">左摇杆灵敏度</label><output id="stickSensitivityValue">100%</output><input id="stickSensitivity" type="range" min="0.5" max="1.8" step="0.05" value="1"></div><div class="setting-row"><label for="stickDeadzone">摇杆死区</label><output id="stickDeadzoneValue">12%</output><input id="stickDeadzone" type="range" min="0" max="0.3" step="0.01" value="0.12"></div><div class="setting-row"><label for="buttonScale">按钮大小</label><output id="buttonScaleValue">100%</output><input id="buttonScale" type="range" min="0.75" max="1.4" step="0.05" value="1"></div><div class="setting-row"><label for="touchModeSetting">触控布局</label><select id="touchModeSetting"><option value="single">单摇杆 + 右半屏滑动</option><option value="dual">双摇杆</option><option value="swipe">整屏滑动视角</option></select></div><div class="setting-row"><label for="lookSensitivitySetting">镜头灵敏度</label><input id="lookSensitivitySetting" type="range" min="0.6" max="4.8" step="0.1" value="1.8"><output id="lookSensitivitySettingValue">1.8x</output></div><div class="settings-actions"><button id="resetSettings" type="button">恢复默认</button><button id="closeSettings" class="save" type="button">完成</button></div></div></div></div>
+        <div id="phonePreview" class="phone-preview"><video id="remoteVideo" class="remote-video" autoplay playsinline></video><audio id="remoteAudio" autoplay></audio><div class="phone-screen"><div class="screen-top">Touch Stream <span>●</span></div><div class="screen-copy">等待主机画面…</div><div class="look-settings"><label for="lookSensitivity">镜头</label><input id="lookSensitivity" aria-label="镜头拖动灵敏度" type="range" min="0.1" max="10" step="0.1" value="4.0"><output id="lookSensitivityValue">4.0x</output></div><div class="look-zone" aria-label="拖动屏幕转视角"></div><div class="touch-pad"><div class="stick" data-axis="left" aria-label="左摇杆"><b></b></div><div class="stick right-stick" data-axis="right" aria-label="右摇杆"><b></b></div><div class="action-buttons"><i>A</i><i>B</i><i>X</i><i>Y</i><i>LB</i><i>RB</i><i>START</i><i>SELECT</i></div></div></div><button id="mobileSettings" class="mobile-settings-btn" type="button" aria-label="触控设置" title="触控设置">⚙ 设置</button><div id="settingsSheet" class="settings-sheet" hidden><div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><h3 id="settingsTitle">触控设置</h3><p>只影响手机控制手感，设置保存在本机浏览器。</p><div class="setting-row"><label for="stickSensitivity">左摇杆灵敏度</label><output id="stickSensitivityValue">100%</output><input id="stickSensitivity" type="range" min="0.5" max="1.8" step="0.05" value="1"></div><div class="setting-row"><label for="stickDeadzone">摇杆死区</label><output id="stickDeadzoneValue">12%</output><input id="stickDeadzone" type="range" min="0" max="0.3" step="0.01" value="0.12"></div><div class="setting-row"><label for="buttonScale">按钮大小</label><output id="buttonScaleValue">100%</output><input id="buttonScale" type="range" min="0.75" max="1.4" step="0.05" value="1"></div><div class="setting-row"><label for="touchModeSetting">触控布局</label><select id="touchModeSetting"><option value="single">单摇杆 + 右半屏滑动</option><option value="dual">双摇杆</option><option value="swipe">整屏滑动视角</option></select></div><div class="setting-row"><label for="lookSensitivitySetting">镜头灵敏度</label><input id="lookSensitivitySetting" type="range" min="0.6" max="8" step="0.1" value="4.0"><output id="lookSensitivitySettingValue">4.0x</output></div><div class="settings-actions"><button id="resetSettings" type="button">恢复默认</button><button id="closeSettings" class="save" type="button">完成</button></div></div></div></div>
       </article>
     </section>
 
@@ -1851,10 +1851,16 @@ const bindTouchStick = stick => {
 };
 document.querySelectorAll('.stick').forEach(bindTouchStick);
 
-const CONTROL_SETTINGS_KEY = 'touch-stream-control-settings-v1';
-const DEFAULT_CONTROL_SETTINGS = { stickSensitivity: 1, deadzone: 0.12, buttonScale: 1, lookSensitivity: 1.8, touchMode: 'single' };
+const CONTROL_SETTINGS_KEY = 'touch-stream-control-settings-v2';
+const LEGACY_CONTROL_SETTINGS_KEY = 'touch-stream-control-settings-v1';
+const DEFAULT_CONTROL_SETTINGS = { stickSensitivity: 1, deadzone: 0.12, buttonScale: 1, lookSensitivity: 4.0, touchMode: 'single' };
 let controlSettings = { ...DEFAULT_CONTROL_SETTINGS };
-try { controlSettings = { ...DEFAULT_CONTROL_SETTINGS, ...JSON.parse(localStorage.getItem(CONTROL_SETTINGS_KEY) || '{}') }; } catch {}
+try {
+  const current = localStorage.getItem(CONTROL_SETTINGS_KEY);
+  const legacy = localStorage.getItem(LEGACY_CONTROL_SETTINGS_KEY);
+  controlSettings = { ...DEFAULT_CONTROL_SETTINGS, ...JSON.parse(current || legacy || '{}') };
+  if (!current && legacy) controlSettings.lookSensitivity = Math.max(Number(controlSettings.lookSensitivity) || 0, DEFAULT_CONTROL_SETTINGS.lookSensitivity);
+} catch {}
 let lookSensitivity = Number(controlSettings.lookSensitivity) || DEFAULT_CONTROL_SETTINGS.lookSensitivity;
 const saveControlSettings = () => { localStorage.setItem(CONTROL_SETTINGS_KEY, JSON.stringify(controlSettings)); };
 const applyControlSettings = () => {
@@ -1929,7 +1935,7 @@ const bindLookZone = zone => {
     lastX = event.clientX;
     lastY = event.clientY;
     // Relative camera pulse: horizontal drag turns right, upward drag looks up.
-    emit((dx / 30) * lookSensitivity, (-dy / 30) * lookSensitivity);
+    emit((dx / 8) * lookSensitivity, (-dy / 8) * lookSensitivity);
   });
   zone.addEventListener('pointerup', reset);
   zone.addEventListener('pointercancel', reset);
