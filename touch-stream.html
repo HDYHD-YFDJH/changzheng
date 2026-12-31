@@ -1026,6 +1026,8 @@ const BRIDGE_AXES = new Map([
   ['DPADY', 'dpadY'], ['DPAD_Y', 'dpadY']
 ]);
 const bridgeAxisState = { leftX: 0, leftY: 0, rightX: 0, rightY: 0 };
+const bridgeInputQueue = [];
+let bridgePumpRunning = false;
 
 const makeCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 const status = (el, text, live = false) => {
@@ -1074,6 +1076,7 @@ probeBridge();
 setInterval(probeBridge, 3000);
 
 const sendBridgeFailsafe = () => {
+  bridgeInputQueue.length = 0;
   const messages = [
     { type: 'input', axis: 'leftX', value: 0 },
     { type: 'input', axis: 'leftY', value: 0 },
@@ -1124,17 +1127,10 @@ const normaliseBridgeInput = msg => {
   }
   return null;
 };
-const postBridgeInput = async msg => {
-  const payload = normaliseBridgeInput(msg);
-  if (!payload) {
-    bridgeStatus('vJoy 桥接：收到不支持的输入', 'error');
-    return;
-  }
-  bridgeStatus('vJoy 桥接：正在连接本机 127.0.0.1:8765…');
+const sendBridgePayload = async payload => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 3000);
   try {
-    // 固定的 localhost 地址，不接受远程 URL；text/plain 可避免简单 JSON POST 的预检。
     const response = await fetch(BRIDGE_URL, {
       method: 'POST',
       mode: 'cors',
@@ -1144,12 +1140,47 @@ const postBridgeInput = async msg => {
       signal: controller.signal
     });
     if (!response.ok) throw new Error('HTTP ' + response.status);
-    bridgeStatus('vJoy 桥接：已连接，输入已发送', 'ok');
-  } catch {
-    bridgeStatus('vJoy 桥接失败：请启动本机桥接器 127.0.0.1:8765，并允许网页跨源请求', 'error');
+    return true;
   } finally {
     clearTimeout(timeout);
   }
+};
+const pumpBridgeInputs = async () => {
+  if (bridgePumpRunning) return;
+  bridgePumpRunning = true;
+  bridgeStatus('vJoy 桥接：正在连接本机 127.0.0.1:8765…');
+  try {
+    while (bridgeInputQueue.length) {
+      const payload = bridgeInputQueue.shift();
+      try {
+        await sendBridgePayload(payload);
+        bridgeStatus('vJoy 桥接：已连接，输入已发送', 'ok');
+      } catch {
+        bridgeInputQueue.length = 0;
+        bridgeStatus('vJoy 桥接失败：请启动本机桥接器 127.0.0.1:8765，并允许网页跨源请求', 'error');
+      }
+    }
+  } finally {
+    bridgePumpRunning = false;
+  }
+};
+const postBridgeInput = msg => {
+  const payload = normaliseBridgeInput(msg);
+  if (!payload) {
+    bridgeStatus('vJoy 桥接：收到不支持的输入', 'error');
+    return;
+  }
+  // 摇杆事件频率很高，只保留同一摇杆方向的最新快照。按键事件保持顺序。
+  if (payload.type === 'axis') {
+    for (let i = bridgeInputQueue.length - 1; i >= 0; i--) {
+      if (bridgeInputQueue[i].type === 'axis' && bridgeInputQueue[i].axis === payload.axis) {
+        bridgeInputQueue.splice(i, 1);
+      }
+    }
+  }
+  if (bridgeInputQueue.length >= 128) bridgeInputQueue.splice(0, bridgeInputQueue.length - 127);
+  bridgeInputQueue.push(payload);
+  pumpBridgeInputs();
 };
 const renderPending = () => {
   const box = $('#pendingJoins');
@@ -1309,7 +1340,14 @@ const startHostPeer = async id => {
     };
   };
   pc.onconnectionstatechange = () => {
-    if (pc.connectionState === 'failed' || pc.connectionState === 'closed') closeHostPeer(id);
+    if (pc.connectionState === 'connected') {
+      status($('#hostStatus'), '手机已连接，画面和手柄通道已建立', true);
+    } else if (pc.connectionState === 'disconnected') {
+      status($('#hostStatus'), '手机连接暂时中断，正在等待恢复…');
+    } else if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+      closeHostPeer(id);
+      status($('#hostStatus'), '手机连接失败，请让朋友重新打开邀请链接');
+    }
   };
   try {
     const offer = await pc.createOffer();
@@ -1579,7 +1617,11 @@ const createJoinPeer = () => {
     }
   };
   joinPc.onconnectionstatechange = () => {
-    if (joinPc.connectionState === 'failed' || joinPc.connectionState === 'closed') {
+    if (joinPc.connectionState === 'connected') {
+      status($('#joinStatus'), privateTurn ? '家庭中继已连接 · 等待手柄通道' : '主机已连接 · 等待手柄通道', true);
+    } else if (joinPc.connectionState === 'disconnected') {
+      status($('#joinStatus'), '主机连接暂时中断，正在等待恢复…');
+    } else if (joinPc.connectionState === 'failed' || joinPc.connectionState === 'closed') {
       joinControls = null;
       joinAxes = null;
       $('#phonePreview').classList.remove('has-stream');
@@ -1901,5 +1943,6 @@ window.addEventListener('pagehide', sendBridgeFailsafe);
 </script>
 </body>
 </html>
+
 
 
