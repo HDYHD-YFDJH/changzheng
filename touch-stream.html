@@ -145,6 +145,27 @@ html.minimal-mode .remote-video {
   display: none !important;
 }
 </style>
+<style>
+/* Keep the game feed visible on controller phones so the second player can see the shared game. */
+html.controller-mode .remote-video,
+html.minimal-mode .remote-video {
+  display: block !important;
+}
+html.minimal-mode .remote-video {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  object-fit: contain !important;
+  background: #000 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+html.minimal-mode .phone-screen {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+</style>
 </head>
 <body>
   <div class="noise"></div>
