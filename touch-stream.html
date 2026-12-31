@@ -793,6 +793,19 @@ html.minimal-mode .touch-pad > .action-buttons i:nth-child(8){
   html.minimal-mode .touch-pad > .action-buttons i:nth-child(8){left:82%!important}
 }
 </style>
+<style id="portrait-hitbox-clearance">
+/* Keep the right stick outside the action-button rectangle on narrow portrait fallback. */
+@media (orientation:portrait){
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons,
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons{
+    right:max(18px,env(safe-area-inset-right))!important;
+  }
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.stick[data-axis="right"],
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.stick[data-axis="right"]{
+    right:calc(clamp(140px,30vh,200px) + max(18px,env(safe-area-inset-right)) + 24px)!important;
+  }
+}
+</style>
 </head>
 <body>
   <div class="noise"></div>
