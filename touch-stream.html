@@ -806,6 +806,18 @@ html.minimal-mode .touch-pad > .action-buttons i:nth-child(8){
   }
 }
 </style>
+
+<style id="responsive-clearance-final">
+/* Adversarial narrow-landscape clearance: keep right stick outside the action rectangle. */
+@media (orientation:landscape){
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.stick[data-axis="right"],
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.stick[data-axis="right"]{
+    left:auto!important;
+    right:calc(clamp(150px,28vw,220px) + 70px)!important;
+    bottom:max(18px,env(safe-area-inset-bottom) + 18px)!important;
+  }
+}
+</style>
 </head>
 <body>
   <div class="noise"></div>
