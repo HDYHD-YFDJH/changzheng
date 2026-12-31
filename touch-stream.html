@@ -1513,18 +1513,38 @@ const createJoinPeer = () => {
   };
   joinPc.ondatachannel = event => {
     if (event.channel.label === 'controls') {
-      joinControls = event.channel;
-      joinControls.bufferedAmountLowThreshold = 4096;
-      const ready = () => status($('#joinStatus'), privateTurn ? '家庭中继已连接 · 手柄就绪，点画面全屏' : '手柄就绪，点画面全屏', true);
-      joinControls.onopen = ready;
-      if (joinControls.readyState === 'open') ready();
+      const controlsChannel = event.channel;
+      joinControls = controlsChannel;
+      controlsChannel.bufferedAmountLowThreshold = 4096;
+      const ready = () => {
+        if (joinControls === controlsChannel) {
+          status($('#joinStatus'), privateTurn ? '家庭中继已连接 · 手柄就绪，点画面全屏' : '手柄就绪，点画面全屏', true);
+        }
+      };
+      const disconnected = () => {
+        if (joinControls === controlsChannel) {
+          joinControls = null;
+          status($('#joinStatus'), '手柄通道已断开，请重新加入', false);
+        }
+      };
+      controlsChannel.onopen = ready;
+      controlsChannel.onclose = disconnected;
+      controlsChannel.onerror = disconnected;
+      if (controlsChannel.readyState === 'open') ready();
     } else if (event.channel.label === 'axes') {
-      joinAxes = event.channel;
+      const axesChannel = event.channel;
+      joinAxes = axesChannel;
+      const disconnected = () => { if (joinAxes === axesChannel) joinAxes = null; };
+      axesChannel.onclose = disconnected;
+      axesChannel.onerror = disconnected;
     }
   };
   joinPc.onconnectionstatechange = () => {
     if (joinPc.connectionState === 'failed' || joinPc.connectionState === 'closed') {
-      status($('#joinStatus'), '视频连接失败，复杂网络可能需要 TURN');
+      joinControls = null;
+      joinAxes = null;
+      $('#phonePreview').classList.remove('has-stream');
+      status($('#joinStatus'), '连接已断开，请重新加入');
     }
   };
 };
