@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自动修手机工作站 · 采购清单</title>
+<style>
+:root{--bg:#0b1220;--card:#121c2e;--card2:#16243b;--text:#ecf4ff;--muted:#9eb0c9;--line:#29405e;--accent:#53e0c1;--accent2:#7ba7ff;--warn:#ffc76b;}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#09101d,#111e34 55%,#0a1728);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Microsoft YaHei",sans-serif}a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:28px 18px 56px}.hero{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.08em}.hero h1{font-size:clamp(26px,4vw,42px);margin:8px 0}.hero p{color:var(--muted);max-width:760px;margin:0}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#192b47;color:var(--text);padding:10px 14px;border-radius:12px;text-decoration:none;cursor:pointer;font-weight:700}.btn.primary{background:var(--accent);color:#07131a;border-color:var(--accent)}.btn.secondary{background:transparent;color:var(--accent)}.btn.small{padding:6px 9px;border-radius:8px;font-size:13px}.note{background:#1c2432;border:1px solid #65502e;color:#f8d692;border-radius:14px;padding:12px 14px;margin:18px 0}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}.toolbar input{flex:1;min-width:220px;background:#0e1828;border:1px solid var(--line);color:var(--text);padding:11px 13px;border-radius:10px}.section{margin-top:28px}.section h2{font-size:22px;margin:0 0 10px}.section p{color:var(--muted);margin-top:0}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:rgba(18,28,46,.88)}table{border-collapse:collapse;width:100%;min-width:980px}th,td{padding:12px 11px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}th{color:#bcd0ec;background:#172943;position:sticky;top:0}tr:last-child td{border-bottom:0}.qty{white-space:nowrap}.budget{white-space:nowrap;color:#c7f6e9}.linkset{display:flex;gap:6px;flex-wrap:wrap}.empty{color:var(--muted);text-align:center;padding:28px}.footer{margin-top:28px;color:var(--muted);font-size:13px}.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#1e3852;color:#a9c8ff;font-size:12px;margin-left:6px}.optional{color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div><div class="eyebrow">DESKTOP REPAIR STATION</div><h1>自动修手机工作站采购</h1><p>先采购能完成焊接、定位、夹持和检测的部件。点击商品按钮会打开对应平台的搜索结果，再由你选择卖家、确认北京配送和下单。</p></div>
+  </header>
+  <div class="actions">
+    <button class="btn primary" id="openAll">一键打开当前清单</button>
+    <button class="btn" id="copyAll">复制全部搜索链接</button>
+    <a class="btn secondary" href="purchase-import.html">导入采购文件并分析</a>
+    <a class="btn" href="AUTO_REPAIR_STATION_SECONDHAND_BEIJING.md">查看 Markdown 清单</a>
+  </div>
+  <div class="note">网页不会自动付款，也不会替你选择卖家。打开商品页后，请核对“包邮”、北京收货地址、通电视频、型号和配件。</div>
+  <div class="toolbar"><input id="filter" placeholder="筛选，例如：焊台、ESP32、导轨"><span id="count" class="tag"></span></div>
+  <main id="content"></main>
+  <div class="footer">价格是采购上限参考，不代表当前商品成交价。电源、焊台、排烟器和夹具建议保留验货记录。</div>
+</div>
+<script>
+const items=[
+ {group:'首批',name:'T12 恒温焊台',qty:'1套',spec:'60～100W，带烙铁架',budget:'80～160元',q:'T12 恒温焊台'},
+ {group:'首批',name:'排烟器',qty:'1台',spec:'12V风扇，活性炭滤芯',budget:'30～100元',q:'烙铁 排烟器'},
+ {group:'首批',name:'ESP32 DevKit',qty:'1块',spec:'USB串口，能下载程序',budget:'15～35元',q:'ESP32 DevKit Type-C'},
+ {group:'首批',name:'NEMA17 步进电机',qty:'3个',spec:'42步进电机',budget:'15～35元/个',q:'NEMA17 步进电机'},
+ {group:'首批',name:'TMC2209 驱动板',qty:'3块',spec:'带UART焊盘和散热片',budget:'10～25元/块',q:'TMC2209 步进驱动'},
+ {group:'首批',name:'MGN12 直线导轨',qty:'2根',spec:'约300mm，滑块无卡点',budget:'20～60元/根',q:'MGN12 300mm 直线导轨'},
+ {group:'首批',name:'T8 丝杆和螺母',qty:'2套',spec:'约300mm，2mm导程',budget:'15～35元/套',q:'T8 300mm 丝杆 螺母'},
+ {group:'首批',name:'2020 铝型材和角码',qty:'1批',spec:'约500×400mm底架',budget:'60～150元',q:'2020 铝型材 角码'},
+ {group:'首批',name:'手机主板焊接夹具',qty:'1套',spec:'带基准挡边和定位销',budget:'20～70元',q:'手机主板 焊接 夹具'},
+ {group:'首批',name:'ESD 防静电垫和腕带',qty:'1套',spec:'接地线齐全',budget:'20～60元',q:'ESD 防静电垫 腕带'},
+ {group:'首批',name:'12V 10A 开关电源',qty:'1个',spec:'带接地和保险',budget:'25～60元',q:'12V 10A 开关电源'},
+ {group:'首批',name:'限位开关、急停按钮和保险丝座',qty:'1批',spec:'急停常闭',budget:'20～60元',q:'限位开关 急停按钮 保险丝座'},
+ {group:'后续',name:'防静电真空吸笔',qty:'1套',spec:'多种吸嘴，带软管',budget:'50～180元',q:'防静电 真空吸笔 SMT'},
+ {group:'后续',name:'ESD 软夹爪',qty:'1套',spec:'小型舵机或电动夹爪',budget:'40～150元',q:'ESD 软夹爪 小型电动夹爪'},
+ {group:'后续',name:'小型旋转轴',qty:'1套',spec:'28BYJ-48或NEMA8',budget:'30～90元',q:'小型旋转轴 步进电机'},
+ {group:'后续',name:'SMT 零件托盘',qty:'1套',spec:'12～24个编号槽位',budget:'10～40元',q:'SMT 零件托盘'},
+ {group:'后续',name:'工具快换座',qty:'1套',spec:'烙铁、吸嘴、点胶针头可换',budget:'30～100元',q:'机械手 工具快换座'},
+ {group:'后续',name:'亚克力防护罩和门盖联锁',qty:'1套',spec:'透明板、磁簧开关',budget:'30～120元',q:'亚克力 防护罩 门禁开关'}
+];
+const enc=s=>encodeURIComponent(s); const urls=x=>({闲鱼:`https://www.goofish.com/search?q=${enc(x.q)}`,京东:`https://search.jd.com/Search?keyword=${enc(x.q)}`,淘宝:`https://s.taobao.com/search?q=${enc(x.q)}`});
+let visible=items.slice();
+function render(){const q=document.querySelector('#filter').value.trim().toLowerCase();visible=items.filter(x=>!q||`${x.name} ${x.spec} ${x.q}`.toLowerCase().includes(q));document.querySelector('#count').textContent=`${visible.length} 项`;
+ const groups=['首批','后续']; document.querySelector('#content').innerHTML=groups.map(g=>{const rows=visible.filter(x=>x.group===g);if(!rows.length)return '';return `<section class="section"><h2>${g==='首批'?'第一批可开工':'后续自动换件'}</h2><p>${g==='首批'?'先完成焊接、限位、摄像头定位和手动补焊。':'在第一批稳定后，再增加取件、夹爪和安全罩。'}</p><div class="table-wrap"><table><thead><tr><th>物品</th><th>数量</th><th>规格</th><th>目标价</th><th>搜索入口</th></tr></thead><tbody>${rows.map(x=>{const u=urls(x);return `<tr><td><b>${x.name}</b></td><td class="qty">${x.qty}</td><td>${x.spec}</td><td class="budget">${x.budget}</td><td><div class="linkset"><a class="btn small" target="_blank" rel="noopener" href="${u['闲鱼']}">闲鱼</a><a class="btn small" target="_blank" rel="noopener" href="${u['京东']}">京东</a><a class="btn small" target="_blank" rel="noopener" href="${u['淘宝']}">淘宝</a></div></td></tr>`}).join('')}</tbody></table></div></section>`}).join('')||'<div class="empty">没有匹配项目</div>';}
+function allLinks(){return visible.flatMap(x=>Object.entries(urls(x)).map(([p,u])=>`${x.name}｜${p}｜${u}`)).join('\n')}
+document.querySelector('#filter').addEventListener('input',render);document.querySelector('#openAll').addEventListener('click',()=>{visible.forEach((x,i)=>setTimeout(()=>window.open(urls(x)['闲鱼'],'_blank'),i*120));});document.querySelector('#copyAll').addEventListener('click',async()=>{await navigator.clipboard.writeText(allLinks());const b=document.querySelector('#copyAll');b.textContent='已复制';setTimeout(()=>b.textContent='复制全部搜索链接',1400);});render();
+</script>
+</body></html>
