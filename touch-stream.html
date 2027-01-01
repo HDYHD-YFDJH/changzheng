@@ -947,6 +947,25 @@ html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>.css-foc
   html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(4){left:38px!important;right:auto!important;top:0!important;bottom:auto!important;transform:none!important}
 }
 </style>
+<style id="quality-fullscreen-final">
+/* Final phone stream presentation: fill the viewport with no card gaps. */
+html.minimal-mode,html.minimal-mode body{
+  width:100dvw!important;height:100dvh!important;min-width:100dvw!important;min-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;background:#000!important;
+}
+html.minimal-mode .shell,html.minimal-mode #console,html.minimal-mode .join-panel,
+html.minimal-mode #phonePreview,html.minimal-mode .phone-preview,html.minimal-mode .phone-screen{
+  width:100dvw!important;height:100dvh!important;min-width:100dvw!important;min-height:100dvh!important;
+  inset:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  max-width:none!important;background:#000!important;box-shadow:none!important;
+}
+html.minimal-mode .remote-video{
+  display:block!important;position:fixed!important;inset:0!important;
+  width:100dvw!important;height:100dvh!important;object-fit:cover!important;
+  margin:0!important;border:0!important;border-radius:0!important;background:#000!important;
+}
+html.minimal-mode .look-zone{inset:0!important}
+</style>
 </head>
 <body>
   <div class="noise"></div>
@@ -1612,7 +1631,7 @@ $('#capture').addEventListener('click', async () => {
         ? { width: { ideal: 1280, max: 1600 }, height: { ideal: 720, max: 900 }, frameRate: { ideal: 40, max: 40 }, bitrate: 1800000, maxFramerate: 40, adaptive: false }
         : quality === 'low'
           ? { width: { ideal: 960, max: 1280 }, height: { ideal: 540, max: 720 }, frameRate: { ideal: 40, max: 40 }, bitrate: 1200000, maxFramerate: 40, adaptive: false }
-          : { width: { ideal: 1280, max: 720 }, height: { ideal: 720, max: 720 }, frameRate: { ideal: 30, max: 30 }, bitrate: 2200000, maxFramerate: 30, adaptive: true };
+          : { width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 }, frameRate: { ideal: 40, max: 40 }, bitrate: 2600000, maxFramerate: 40, adaptive: true };
     streamProfile = { bitrate: preset.bitrate, maxFramerate: preset.maxFramerate, adaptive: preset.adaptive };
     hostStream = await navigator.mediaDevices.getDisplayMedia({ video: { width: preset.width, height: preset.height, frameRate: preset.frameRate }, audio: AUDIO_MODE });
     $('#preview').srcObject = hostStream;
