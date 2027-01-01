@@ -991,7 +991,7 @@ html.minimal-mode .look-zone{inset:0!important}
         <div class="panel-head"><div><span class="kicker">HOST / 电脑端</span><h2>创建串流房间</h2></div><span class="step">01</span></div>
         <p class="muted">在运行 Steam 的电脑上打开，选择游戏窗口后开始采集画面。</p>
         <div class="room-box"><span class="room-label">房间码</span><strong id="roomCode">------</strong><button id="copyRoom" class="icon-btn" title="复制邀请链接">⧉</button></div>
-        <div class="button-row"><button id="createRoom" class="btn primary">创建房间</button><button id="capture" class="btn secondary" disabled>选择游戏画面</button><select id="qualityPreset" class="quality-select" aria-label="串流画质"><option value="adaptive" selected>自适应高画质 / 低延迟</option><option value="low">低延迟 540p / 40fps</option><option value="balanced">平衡 720p / 40fps</option><option value="clear">清晰 900p / 30fps</option></select></div>
+        <div class="button-row"><button id="createRoom" class="btn primary">创建房间</button><button id="capture" class="btn secondary" disabled>选择游戏画面</button><select id="qualityPreset" class="quality-select" aria-label="串流画质"><option value="adaptive" selected>自适应高画质 / 低延迟</option><option value="low">低延迟 540p / 40fps</option><option value="balanced">平衡 720p / 40fps</option><option value="clear">清晰 1080p / 60fps</option></select></div>
         <div id="pendingJoins" class="pending-joins" hidden><div class="pending-title">待确认的手机</div><div id="pendingList"></div></div>
         <div id="hostStatus" class="status"><span class="dot"></span> 等待创建房间</div>
         <div id="hostQualityStatus" class="bridge-status ok"><span class="dot"></span> 画质自适应待命</div>
@@ -1390,10 +1390,10 @@ const startHostPeer = async id => {
           }
         }
         const levels = [
-          { bitrate: 2200000, fps: 30, scale: 1 },
-          { bitrate: 1700000, fps: 30, scale: 1 },
-          { bitrate: 1100000, fps: 24, scale: 1.5 },
-          { bitrate: 700000, fps: 20, scale: 2 }
+          { bitrate: 5500000, fps: 60, scale: 1 },
+          { bitrate: 4000000, fps: 50, scale: 1 },
+          { bitrate: 2800000, fps: 40, scale: 1.25 },
+          { bitrate: 1800000, fps: 30, scale: 1.5 }
         ];
         const level = levels[pc.adaptiveLevel];
         for (const sender of pc.getSenders()) {
@@ -1626,12 +1626,12 @@ $('#capture').addEventListener('click', async () => {
   try {
     const quality = $('#qualityPreset')?.value || 'low';
     const preset = quality === 'clear'
-      ? { width: { ideal: 1600, max: 1920 }, height: { ideal: 900, max: 1080 }, frameRate: { ideal: 30, max: 30 }, bitrate: 2800000, maxFramerate: 30, adaptive: false }
+      ? { width: { ideal: 1920, max: 1920 }, height: { ideal: 1080, max: 1080 }, frameRate: { ideal: 60, max: 60 }, bitrate: 5500000, maxFramerate: 60, adaptive: true }
       : quality === 'balanced'
         ? { width: { ideal: 1280, max: 1600 }, height: { ideal: 720, max: 900 }, frameRate: { ideal: 40, max: 40 }, bitrate: 1800000, maxFramerate: 40, adaptive: false }
         : quality === 'low'
           ? { width: { ideal: 960, max: 1280 }, height: { ideal: 540, max: 720 }, frameRate: { ideal: 40, max: 40 }, bitrate: 1200000, maxFramerate: 40, adaptive: false }
-          : { width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 }, frameRate: { ideal: 40, max: 40 }, bitrate: 2600000, maxFramerate: 40, adaptive: true };
+          : { width: { ideal: 1920, max: 1920 }, height: { ideal: 1080, max: 1080 }, frameRate: { ideal: 60, max: 60 }, bitrate: 5500000, maxFramerate: 60, adaptive: true };
     streamProfile = { bitrate: preset.bitrate, maxFramerate: preset.maxFramerate, adaptive: preset.adaptive };
     hostStream = await navigator.mediaDevices.getDisplayMedia({ video: { width: preset.width, height: preset.height, frameRate: preset.frameRate }, audio: AUDIO_MODE });
     $('#preview').srcObject = hostStream;
