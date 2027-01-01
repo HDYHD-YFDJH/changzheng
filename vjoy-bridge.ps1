@@ -46,8 +46,13 @@ try {
     $ctx = $listener.GetContext()
     $ctx.Response.Headers.Add('Access-Control-Allow-Origin','*')
     $ctx.Response.Headers.Add('Access-Control-Allow-Headers','content-type')
-    $ctx.Response.Headers.Add('Access-Control-Allow-Methods','POST, OPTIONS')
+    $ctx.Response.Headers.Add('Access-Control-Allow-Methods','GET, POST, OPTIONS')
     if ($ctx.Request.HttpMethod -eq 'OPTIONS') { $ctx.Response.StatusCode=204; $ctx.Response.Close(); continue }
+    if ($ctx.Request.HttpMethod -eq 'GET' -and $ctx.Request.Url.AbsolutePath -eq '/health') {
+      $out=[Text.Encoding]::UTF8.GetBytes('{"ok":true}')
+      $ctx.Response.ContentType='application/json'; $ctx.Response.StatusCode=200
+      $ctx.Response.OutputStream.Write($out,0,$out.Length); $ctx.Response.Close(); continue
+    }
     if ($ctx.Request.HttpMethod -ne 'POST' -or $ctx.Request.Url.AbsolutePath -ne '/input') { $ctx.Response.StatusCode=404; $ctx.Response.Close(); continue }
     $reader = [IO.StreamReader]::new($ctx.Request.InputStream)
     $body = $reader.ReadToEnd(); $reader.Close()
