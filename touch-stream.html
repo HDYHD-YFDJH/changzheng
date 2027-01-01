@@ -864,7 +864,7 @@ html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview{
   overflow:hidden!important;
 }
 html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview::before{
-  content:'手机控制器预览\\A 等待手机加入房间';
+  content:'手机控制器预览\A等待手机加入房间';
   white-space:pre;
   text-align:center;
   color:#7182a6;
@@ -876,6 +876,9 @@ html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>#remoteV
 html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>#remoteAudio,
 html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>#mobileSettings,
 html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>#settingsSheet{
+  display:none!important;
+}
+html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>.css-focus-btn{
   display:none!important;
 }
 </style>
