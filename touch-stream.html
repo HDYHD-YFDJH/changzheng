@@ -1747,12 +1747,27 @@ const handleJoinSignal = async (socket, data) => {
   if (!pc || joinSocket !== socket || joinPc !== pc) return;
   try {
     if (data.kind === 'offer') {
-      await joinPc.setRemoteDescription(data.sdp);
-      for (const candidate of joinIceQueue) await joinPc.addIceCandidate(candidate);
+      // The host may start controls first and add the captured video later.
+      // In that case it creates a fresh offer/peer. Reuse of the old join PC
+      // keeps the controls channel alive but can leave the phone without the
+      // new video track, so rebuild the receiving PC for a renegotiation offer.
+      if (joinPc.remoteDescription) {
+        try { joinPc.close(); } catch {}
+        joinPc = null;
+        joinControls = null;
+        joinAxes = null;
+        $('#phonePreview').classList.remove('has-stream');
+        $('#remoteVideo').srcObject = null;
+        createJoinPeer();
+      }
+      const activePc = joinPc;
+      if (!activePc) return;
+      await activePc.setRemoteDescription(data.sdp);
+      for (const candidate of joinIceQueue) await activePc.addIceCandidate(candidate);
       joinIceQueue = [];
-      const answer = await joinPc.createAnswer();
-      await joinPc.setLocalDescription(answer);
-      joinSignal({ type: 'signal', to: 'host', data: { kind: 'answer', sdp: joinPc.localDescription } });
+      const answer = await activePc.createAnswer();
+      await activePc.setLocalDescription(answer);
+      joinSignal({ type: 'signal', to: 'host', data: { kind: 'answer', sdp: activePc.localDescription } });
     } else if (data.kind === 'ice' && data.candidate) {
       if (joinPc.remoteDescription) await joinPc.addIceCandidate(data.candidate);
       else joinIceQueue.push(data.candidate);
