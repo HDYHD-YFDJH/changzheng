@@ -1009,6 +1009,7 @@ html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>.css-foc
   <script>
 const $ = (s) => document.querySelector(s);
 const DEFAULT_SIGNAL_URL = 'wss://touch-stream-signaling-production.up.railway.app/ws';
+const PUBLIC_PAGE_URL = 'https://hdyhd-yfdjh.github.io/changzheng/touch-stream.html';
 window.TOUCH_STREAM_SIGNAL_URL = window.TOUCH_STREAM_SIGNAL_URL || DEFAULT_SIGNAL_URL;
 const query = new URLSearchParams(location.search);
 const LAN_MODE = query.get('lan') === '1';
@@ -1562,7 +1563,11 @@ $('#copyRoom').addEventListener('click', async () => {
     }
     // The copied URL is the phone controller entry, so a friend never lands
     // on the desktop host dashboard by mistake.
-    const url=new URL(location.pathname,inviteOrigin);
+    // A file:// page cannot be opened by a phone. Use the published HTTPS
+    // page when the host dashboard was launched from a local file.
+    const url = location.protocol === 'file:'
+      ? new URL(PUBLIC_PAGE_URL)
+      : new URL(location.pathname,inviteOrigin);
     url.searchParams.set('controller','1');
     url.searchParams.set('minimal','1');
     url.searchParams.set('room',code);
@@ -1572,7 +1577,9 @@ $('#copyRoom').addEventListener('click', async () => {
     relayInvite.delete('room');
     if (relayInvite.toString()) url.hash=relayInvite.toString();
     await navigator.clipboard.writeText(url.href);
-    status($('#hostStatus'), '邀请链接已复制，朋友打开后会自动加入', true);
+    status($('#hostStatus'), location.protocol === 'file:'
+      ? '公网手机邀请链接已复制，朋友打开后会自动加入'
+      : '邀请链接已复制，朋友打开后会自动加入', true);
   } catch {
     status($('#hostStatus'), '房间码：' + code, true);
   }
