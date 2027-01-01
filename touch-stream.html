@@ -890,6 +890,60 @@ html:not(.controller-mode):not(.minimal-mode) .join-panel #phonePreview>#setting
   html.minimal-mode #phonePreview::before,html.focus-mode #phonePreview::before{display:none!important;}
 }
 </style>
+<style id="portrait-controller-final">
+/* Keep phone control usable in portrait. Older layers rotated the entire
+   surface, which could leave only a narrow strip visible in mobile WebViews. */
+@media screen and (orientation:portrait) and (max-width:760px){
+  html.minimal-mode #phonePreview,
+  html.focus-mode #phonePreview{
+    position:fixed!important;inset:0!important;left:0!important;top:0!important;
+    right:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;
+    min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+    transform:none!important;transform-origin:center!important;
+  }
+  html.minimal-mode #phonePreview::before,
+  html.focus-mode #phonePreview::before{display:none!important;content:none!important}
+  html.minimal-mode #phonePreview>.phone-screen,
+  html.focus-mode #phonePreview>.phone-screen{
+    position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+    transform:none!important;
+  }
+  html.minimal-mode #phonePreview>.phone-screen>.look-zone,
+  html.focus-mode #phonePreview>.phone-screen>.look-zone{
+    inset:0 0 30% 0!important;width:auto!important;height:auto!important;
+  }
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad,
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad{
+    position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  }
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.stick[data-axis="left"],
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.stick[data-axis="left"]{
+    left:max(14px,env(safe-area-inset-left) + 14px)!important;
+    right:auto!important;bottom:max(18px,env(safe-area-inset-bottom) + 18px)!important;
+    width:92px!important;height:92px!important;
+  }
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.right-stick,
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.right-stick{display:none!important}
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons,
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons{
+    position:absolute!important;right:max(14px,env(safe-area-inset-right) + 14px)!important;
+    left:auto!important;bottom:max(18px,env(safe-area-inset-bottom) + 18px)!important;
+    top:auto!important;width:132px!important;height:132px!important;display:block!important;
+  }
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i,
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i{
+    width:56px!important;height:56px!important;
+  }
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(1),
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(1){left:38px!important;right:auto!important;bottom:0!important;top:auto!important;transform:none!important}
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(2),
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(2){right:0!important;left:auto!important;top:38px!important;bottom:auto!important;transform:none!important}
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(3),
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(3){left:0!important;right:auto!important;top:38px!important;bottom:auto!important;transform:none!important}
+  html.minimal-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(4),
+  html.focus-mode #phonePreview>.phone-screen>.touch-pad>.action-buttons i:nth-child(4){left:38px!important;right:auto!important;top:0!important;bottom:auto!important;transform:none!important}
+}
+</style>
 </head>
 <body>
   <div class="noise"></div>
@@ -957,7 +1011,12 @@ const query = new URLSearchParams(location.search);
 const LAN_MODE = query.get('lan') === '1';
 const CONTROLLER_MODE = query.get('controller') === '1';
 const AUDIO_MODE = LAN_MODE && query.get('audio') === '1';
-const MINIMAL_MODE = query.get('minimal') === '1';
+const MOBILE_CLIENT = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches && window.innerWidth <= 900);
+// A controller link opened on a phone should enter the full-screen controller
+// automatically even when an older invite omitted minimal=1.
+const MINIMAL_MODE = query.get('minimal') === '1' || (CONTROLLER_MODE && MOBILE_CLIENT);
 if (CONTROLLER_MODE) document.documentElement.classList.add('controller-mode');
 if (AUDIO_MODE) document.documentElement.classList.add('audio-enabled');
 if (MINIMAL_MODE) document.documentElement.classList.add('minimal-mode');
@@ -1498,9 +1557,17 @@ $('#copyRoom').addEventListener('click', async () => {
         if (ip) inviteOrigin = location.protocol + '//' + ip + (location.port ? ':' + location.port : '');
       } catch {}
     }
+    // The copied URL is the phone controller entry, so a friend never lands
+    // on the desktop host dashboard by mistake.
     const url=new URL(location.pathname,inviteOrigin);
-    invite.set('room',code);
-    url.hash=invite.toString();
+    url.searchParams.set('controller','1');
+    url.searchParams.set('minimal','1');
+    url.searchParams.set('room',code);
+    if (LAN_MODE) url.searchParams.set('lan','1');
+    if (signalUrl && signalUrl !== DEFAULT_SIGNAL_URL) url.searchParams.set('signal',signalUrl);
+    const relayInvite = new URLSearchParams(invite);
+    relayInvite.delete('room');
+    if (relayInvite.toString()) url.hash=relayInvite.toString();
     await navigator.clipboard.writeText(url.href);
     status($('#hostStatus'), '邀请链接已复制，朋友打开后会自动加入', true);
   } catch {
