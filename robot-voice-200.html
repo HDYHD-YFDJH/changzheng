@@ -28,7 +28,7 @@ const items=[
  {name:'杜邦线、排针、螺丝、扎带',qty:'1批',price:'15～25元',url:'https://s.taobao.com/search?q=%E6%9D%9C%E9%82%A6%E7%BA%BF%20%E6%8E%92%E9%92%88%20%E8%9E%BA%E4%B8%9D%20%E6%89%8E%E5%B8%A6',note:'建议和底盘同店购买'},
  {name:'降压模块和电阻分压小件',qty:'1批',price:'5～12元',url:'https://s.taobao.com/search?q=LM2596%20%E9%99%8D%E5%8E%8B%E6%A8%A1%E5%9D%97%20%E7%94%B5%E9%98%BB%E5%88%86%E5%8E%8B',note:'为ESP32供电并保护HC-SR04 ECHO'}
 ];
-const tbody=document.querySelector('#rows');tbody.innerHTML=items.map((x,i)=>`<tr><td><b>${x.name}</b></td><td>${x.qty}</td><td>${x.price}</td><td><a class="btn small" target="_blank" rel="noopener" href="${x.url}">打开采购页</a></td><td>${x.note}</td></tr>`).join('');
+const pdd=x=>`https://mobile.yangkeduo.com/search_result.html?search_key=${encodeURIComponent(x.name)}`;const tbody=document.querySelector('#rows');tbody.innerHTML=items.map((x,i)=>`<tr><td><b>${x.name}</b></td><td>${x.qty}</td><td>${x.price}</td><td><div class="links"><a class="btn small" target="_blank" rel="noopener" href="${x.url}">原采购页</a><a class="btn small" target="_blank" rel="noopener" href="${pdd(x)}">拼多多搜索</a></div></td><td>${x.note}</td></tr>`).join('');
 function all(){return items.map(x=>`${x.name}｜${x.url}`).join('\n')}
 document.querySelector('#openAll').onclick=()=>items.forEach((x,i)=>setTimeout(()=>window.open(x.url,'_blank'),i*150));document.querySelector('#copyAll').onclick=async()=>{await navigator.clipboard.writeText(all());const b=document.querySelector('#copyAll');b.textContent='已复制';setTimeout(()=>b.textContent='复制全部链接',1400)};
 </script></body></html>
