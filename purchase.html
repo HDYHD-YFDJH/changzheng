@@ -37,6 +37,16 @@
     </div>
     <div class="bundle-actions"><span class="bundle-total">预算合计 ¥63～107</span><button class="btn primary" id="openBundle">一键打开三件商品</button><button class="btn" id="copyBundle">复制三件清单</button></div>
   </section>
+  <section class="quick-bundle">
+    <h2>Arduino 声控视觉垃圾桶</h2>
+    <p>你已有 Arduino、摄像头、四驱底盘和电源配件，下面是还需要补的部分。</p>
+    <div class="bundle-grid">
+      <div class="bundle-item"><b>四路电机驱动板</b><small>控制四轮四驱</small><span class="bundle-price">¥10～25</span></div>
+      <div class="bundle-item"><b>ESP-01 无线模块</b><small>让 Arduino 接入 Wi‑Fi</small><span class="bundle-price">¥15～30</span></div>
+      <div class="bundle-item"><b>塑料垃圾桶</b><small>固定在现有底盘上</small><span class="bundle-price">¥30～80</span></div>
+    </div>
+    <div class="bundle-actions"><span class="bundle-total">预算合计 ¥55～135</span><button class="btn primary" id="openArduinoBundle">打开 Arduino 采购链接</button><button class="btn" id="copyArduinoBundle">复制 Arduino 清单</button></div>
+  </section>
   <div class="toolbar"><input id="filter" placeholder="筛选，例如：焊台、ESP32、导轨"><span id="count" class="tag"></span></div>
   <main id="content"></main>
   <div class="footer">价格是采购上限参考，不代表当前商品成交价。电源、焊台、排烟器和夹具建议保留验货记录。</div>
@@ -66,6 +76,9 @@ const enc=s=>encodeURIComponent(s); const urls=x=>({闲鱼:`https://www.goofish.
 const bundle=[{name:'ESP32-S3 主控',q:'ESP32-S3 开发板 USB-C'},{name:'两轮底盘套装',q:'两轮小车底盘 减速电机 套装'},{name:'TB6612FNG 驱动板',q:'TB6612FNG 电机驱动板'}];
 document.querySelector('#openBundle').addEventListener('click',()=>{bundle.forEach((x,i)=>setTimeout(()=>window.open(urls(x)['拼多多'],'_blank'),i*180));});
 document.querySelector('#copyBundle').addEventListener('click',async()=>{const text=bundle.map(x=>`${x.name}｜${x.q}`).join('\n')+'\n预算合计 ¥63～107';await navigator.clipboard.writeText(text);const b=document.querySelector('#copyBundle');b.textContent='已复制';setTimeout(()=>b.textContent='复制三件清单',1400);});
+const arduinoBundle=[{name:'四路电机驱动板',q:'四路 电机驱动板 四轮四驱'},{name:'ESP-01 无线模块',q:'ESP-01 ESP8266 无线模块'},{name:'塑料垃圾桶',q:'塑料 垃圾桶 带盖'}];
+document.querySelector('#openArduinoBundle').addEventListener('click',()=>{arduinoBundle.forEach((x,i)=>setTimeout(()=>window.open(urls(x)['拼多多'],'_blank'),i*180));});
+document.querySelector('#copyArduinoBundle').addEventListener('click',async()=>{const text=arduinoBundle.map(x=>`${x.name}｜${x.q}`).join('\n')+'\n预算合计 ¥55～135';await navigator.clipboard.writeText(text);const b=document.querySelector('#copyArduinoBundle');b.textContent='已复制';setTimeout(()=>b.textContent='复制 Arduino 清单',1400);});
 let visible=items.slice();
 function render(){const q=document.querySelector('#filter').value.trim().toLowerCase();visible=items.filter(x=>!q||`${x.name} ${x.spec} ${x.q}`.toLowerCase().includes(q));document.querySelector('#count').textContent=`${visible.length} 项`;
  const groups=['首批','后续']; document.querySelector('#content').innerHTML=groups.map(g=>{const rows=visible.filter(x=>x.group===g);if(!rows.length)return '';return `<section class="section"><h2>${g==='首批'?'第一批可开工':'后续自动换件'}</h2><p>${g==='首批'?'先完成焊接、限位、摄像头定位和手动补焊。':'在第一批稳定后，再增加取件、夹爪和安全罩。'}</p><div class="table-wrap"><table><thead><tr><th>物品</th><th>数量</th><th>规格</th><th>目标价</th><th>搜索入口</th></tr></thead><tbody>${rows.map(x=>{const u=urls(x);return `<tr><td><b>${x.name}</b></td><td class="qty">${x.qty}</td><td>${x.spec}</td><td class="budget">${x.budget}</td><td><div class="linkset"><a class="btn small" target="_blank" rel="noopener" href="${u['闲鱼']}">闲鱼</a><a class="btn small" target="_blank" rel="noopener" href="${u['京东']}">京东</a><a class="btn small" target="_blank" rel="noopener" href="${u['淘宝']}">淘宝</a></div></td></tr>`}).join('')}</tbody></table></div></section>`}).join('')||'<div class="empty">没有匹配项目</div>';}
