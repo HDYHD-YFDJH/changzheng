@@ -17,7 +17,7 @@
   <div class="actions">
     <button class="btn primary" id="openAll">一键打开当前清单</button>
     <button class="btn" id="copyAll">复制全部搜索链接</button>
-    <a class="btn secondary" href="purchase-import.html">导入采购文件并分析</a>
+    <a class="btn secondary" href="purchase-import.html">导入采购文件并分析</a><a class="btn" href="robot-voice-200.html">手机语音小车 ¥200内</a>
     <a class="btn" href="AUTO_REPAIR_STATION_SECONDHAND_BEIJING.md">查看 Markdown 清单</a>
   </div>
   <div class="note">网页不会自动付款，也不会替你选择卖家。打开商品页后，请核对“包邮”、北京收货地址、通电视频、型号和配件。</div>
@@ -54,3 +54,4 @@ function allLinks(){return visible.flatMap(x=>Object.entries(urls(x)).map(([p,u]
 document.querySelector('#filter').addEventListener('input',render);document.querySelector('#openAll').addEventListener('click',()=>{visible.forEach((x,i)=>setTimeout(()=>window.open(urls(x)['闲鱼'],'_blank'),i*120));});document.querySelector('#copyAll').addEventListener('click',async()=>{await navigator.clipboard.writeText(allLinks());const b=document.querySelector('#copyAll');b.textContent='已复制';setTimeout(()=>b.textContent='复制全部搜索链接',1400);});render();
 </script>
 </body></html>
+
