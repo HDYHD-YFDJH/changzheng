@@ -8,6 +8,7 @@
 :root{--bg:#0b1220;--card:#121c2e;--card2:#16243b;--text:#ecf4ff;--muted:#9eb0c9;--line:#29405e;--accent:#53e0c1;--accent2:#7ba7ff;--warn:#ffc76b;}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#09101d,#111e34 55%,#0a1728);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Microsoft YaHei",sans-serif}a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:28px 18px 56px}.hero{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.08em}.hero h1{font-size:clamp(26px,4vw,42px);margin:8px 0}.hero p{color:var(--muted);max-width:760px;margin:0}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#192b47;color:var(--text);padding:10px 14px;border-radius:12px;text-decoration:none;cursor:pointer;font-weight:700}.btn.primary{background:var(--accent);color:#07131a;border-color:var(--accent)}.btn.secondary{background:transparent;color:var(--accent)}.btn.small{padding:6px 9px;border-radius:8px;font-size:13px}.note{background:#1c2432;border:1px solid #65502e;color:#f8d692;border-radius:14px;padding:12px 14px;margin:18px 0}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}.toolbar input{flex:1;min-width:220px;background:#0e1828;border:1px solid var(--line);color:var(--text);padding:11px 13px;border-radius:10px}.section{margin-top:28px}.section h2{font-size:22px;margin:0 0 10px}.section p{color:var(--muted);margin-top:0}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:rgba(18,28,46,.88)}table{border-collapse:collapse;width:100%;min-width:980px}th,td{padding:12px 11px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}th{color:#bcd0ec;background:#172943;position:sticky;top:0}tr:last-child td{border-bottom:0}.qty{white-space:nowrap}.budget{white-space:nowrap;color:#c7f6e9}.linkset{display:flex;gap:6px;flex-wrap:wrap}.empty{color:var(--muted);text-align:center;padding:28px}.footer{margin-top:28px;color:var(--muted);font-size:13px}.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#1e3852;color:#a9c8ff;font-size:12px;margin-left:6px}.optional{color:var(--warn)}
 </style>
+<style>.feature{display:flex;justify-content:space-between;gap:18px;align-items:center;background:linear-gradient(120deg,#132d46,#14233a);border:1px solid #35617c;border-radius:16px;padding:16px 18px;margin:18px 0}.feature h2{margin:0 0 4px;font-size:21px}.feature p{margin:0;color:#b7c9df;max-width:780px}.feature-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.feature-list span{border:1px solid #38637d;border-radius:999px;padding:3px 9px;color:#b7e8e0;font-size:12px}@media(max-width:760px){.feature{align-items:flex-start;flex-direction:column}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -21,6 +22,10 @@
     <a class="btn" href="AUTO_REPAIR_STATION_SECONDHAND_BEIJING.md">查看 Markdown 清单</a>
   </div>
   <div class="note">网页不会自动付款，也不会替你选择卖家。打开商品页后，请核对“包邮”、北京收货地址、通电视频、型号和配件。</div>
+  <section class="feature">
+    <div><h2>新增 AI 真实换装</h2><p>采购前先上传人物照和衣物照，自动分析人体姿态与衣物类型，再生成 AI 换装效果。这个功能已经接入同一套智能衣鞋柜页面。</p><div class="feature-list"><span>人物姿态识别</span><span>衣物类型推断</span><span>远程 GPU 生成</span><span>保存和分享</span></div></div>
+    <a class="btn primary" href="virtual-tryon.html">打开 AI 换装</a>
+  </section>
   <div class="toolbar"><input id="filter" placeholder="筛选，例如：焊台、ESP32、导轨"><span id="count" class="tag"></span></div>
   <main id="content"></main>
   <div class="footer">价格是采购上限参考，不代表当前商品成交价。电源、焊台、排烟器和夹具建议保留验货记录。</div>
