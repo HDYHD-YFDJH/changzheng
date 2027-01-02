@@ -16,7 +16,7 @@
   </header>
   <div class="actions">
     <button class="btn primary" id="openAll">一键打开当前清单</button>
-    <button class="btn" id="copyAll">复制全部搜索链接</button>
+    <button class="btn" id="copyAll">复制全部搜索链接</button><button class="btn" id="sharePage">分享给朋友</button>
     <a class="btn secondary" href="purchase-import.html">导入采购文件并分析</a><a class="btn" href="robot-voice-200.html">手机语音小车 ¥200内</a><a class="btn" href="order-helper.html">付款助手</a>
     <a class="btn" href="AUTO_REPAIR_STATION_SECONDHAND_BEIJING.md">查看 Markdown 清单</a>
   </div>
@@ -51,7 +51,7 @@ let visible=items.slice();
 function render(){const q=document.querySelector('#filter').value.trim().toLowerCase();visible=items.filter(x=>!q||`${x.name} ${x.spec} ${x.q}`.toLowerCase().includes(q));document.querySelector('#count').textContent=`${visible.length} 项`;
  const groups=['首批','后续']; document.querySelector('#content').innerHTML=groups.map(g=>{const rows=visible.filter(x=>x.group===g);if(!rows.length)return '';return `<section class="section"><h2>${g==='首批'?'第一批可开工':'后续自动换件'}</h2><p>${g==='首批'?'先完成焊接、限位、摄像头定位和手动补焊。':'在第一批稳定后，再增加取件、夹爪和安全罩。'}</p><div class="table-wrap"><table><thead><tr><th>物品</th><th>数量</th><th>规格</th><th>目标价</th><th>搜索入口</th></tr></thead><tbody>${rows.map(x=>{const u=urls(x);return `<tr><td><b>${x.name}</b></td><td class="qty">${x.qty}</td><td>${x.spec}</td><td class="budget">${x.budget}</td><td><div class="linkset"><a class="btn small" target="_blank" rel="noopener" href="${u['闲鱼']}">闲鱼</a><a class="btn small" target="_blank" rel="noopener" href="${u['京东']}">京东</a><a class="btn small" target="_blank" rel="noopener" href="${u['淘宝']}">淘宝</a></div></td></tr>`}).join('')}</tbody></table></div></section>`}).join('')||'<div class="empty">没有匹配项目</div>';}
 function allLinks(){return visible.flatMap(x=>Object.entries(urls(x)).map(([p,u])=>`${x.name}｜${p}｜${u}`)).join('\n')}
-document.querySelector('#filter').addEventListener('input',render);document.querySelector('#openAll').addEventListener('click',()=>{visible.forEach((x,i)=>setTimeout(()=>window.open(urls(x)['闲鱼'],'_blank'),i*120));});document.querySelector('#copyAll').addEventListener('click',async()=>{await navigator.clipboard.writeText(allLinks());const b=document.querySelector('#copyAll');b.textContent='已复制';setTimeout(()=>b.textContent='复制全部搜索链接',1400);});render();
+document.querySelector('#sharePage').addEventListener('click',async()=>{const data={title:'自动修手机工作站采购',text:'打开采购清单，按自己的账号和地址下单',url:location.href};if(navigator.share){await navigator.share(data)}else{await navigator.clipboard.writeText(location.href);const b=document.querySelector('#sharePage');b.textContent='链接已复制';setTimeout(()=>b.textContent='分享给朋友',1400)}});document.querySelector('#filter').addEventListener('input',render);document.querySelector('#openAll').addEventListener('click',()=>{visible.forEach((x,i)=>setTimeout(()=>window.open(urls(x)['闲鱼'],'_blank'),i*120));});document.querySelector('#copyAll').addEventListener('click',async()=>{await navigator.clipboard.writeText(allLinks());const b=document.querySelector('#copyAll');b.textContent='已复制';setTimeout(()=>b.textContent='复制全部搜索链接',1400);});render();
 </script>
 </body></html>
 
