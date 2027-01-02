@@ -9,6 +9,7 @@
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#09101d,#111e34 55%,#0a1728);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Microsoft YaHei",sans-serif}a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:28px 18px 56px}.hero{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.08em}.hero h1{font-size:clamp(26px,4vw,42px);margin:8px 0}.hero p{color:var(--muted);max-width:760px;margin:0}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#192b47;color:var(--text);padding:10px 14px;border-radius:12px;text-decoration:none;cursor:pointer;font-weight:700}.btn.primary{background:var(--accent);color:#07131a;border-color:var(--accent)}.btn.secondary{background:transparent;color:var(--accent)}.btn.small{padding:6px 9px;border-radius:8px;font-size:13px}.note{background:#1c2432;border:1px solid #65502e;color:#f8d692;border-radius:14px;padding:12px 14px;margin:18px 0}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}.toolbar input{flex:1;min-width:220px;background:#0e1828;border:1px solid var(--line);color:var(--text);padding:11px 13px;border-radius:10px}.section{margin-top:28px}.section h2{font-size:22px;margin:0 0 10px}.section p{color:var(--muted);margin-top:0}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:rgba(18,28,46,.88)}table{border-collapse:collapse;width:100%;min-width:980px}th,td{padding:12px 11px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}th{color:#bcd0ec;background:#172943;position:sticky;top:0}tr:last-child td{border-bottom:0}.qty{white-space:nowrap}.budget{white-space:nowrap;color:#c7f6e9}.linkset{display:flex;gap:6px;flex-wrap:wrap}.empty{color:var(--muted);text-align:center;padding:28px}.footer{margin-top:28px;color:var(--muted);font-size:13px}.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#1e3852;color:#a9c8ff;font-size:12px;margin-left:6px}.optional{color:var(--warn)}
 </style>
 <style>.feature{display:flex;justify-content:space-between;gap:18px;align-items:center;background:linear-gradient(120deg,#132d46,#14233a);border:1px solid #35617c;border-radius:16px;padding:16px 18px;margin:18px 0}.feature h2{margin:0 0 4px;font-size:21px}.feature p{margin:0;color:#b7c9df;max-width:780px}.feature-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.feature-list span{border:1px solid #38637d;border-radius:999px;padding:3px 9px;color:#b7e8e0;font-size:12px}@media(max-width:760px){.feature{align-items:flex-start;flex-direction:column}}</style>
+<style>.quick-bundle{background:#0f2035;border:1px solid #3c6c83;border-radius:16px;padding:16px 18px;margin:18px 0}.quick-bundle h2{margin:0 0 4px;font-size:21px}.quick-bundle p{color:#b7c9df;margin:0}.bundle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:13px 0}@media(max-width:760px){.bundle-grid{grid-template-columns:1fr}}.bundle-item{background:#0a1728;border:1px solid #2d4c6b;border-radius:12px;padding:12px}.bundle-item b{display:block;font-size:16px}.bundle-item small{color:#a5bbd4}.bundle-price{display:block;color:#b9f1e2;font-weight:800;margin-top:5px}.bundle-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bundle-total{color:#f8d692;font-weight:800;margin-right:auto}</style>
 </head>
 <body>
 <div class="wrap">
@@ -25,6 +26,16 @@
   <section class="feature">
     <div><h2>新增 AI 真实换装</h2><p>采购前先上传人物照和衣物照，自动分析人体姿态与衣物类型，再生成 AI 换装效果。这个功能已经接入同一套智能衣鞋柜页面。</p><div class="feature-list"><span>人物姿态识别</span><span>衣物类型推断</span><span>远程 GPU 生成</span><span>保存和分享</span></div></div>
     <a class="btn primary" href="virtual-tryon.html">打开 AI 换装</a>
+  </section>
+  <section class="quick-bundle">
+    <h2>手机三件采购包</h2>
+    <p>按之前的基础小车方案整理，打开手机页面就能看到三件商品、价格区间和购买入口。</p>
+    <div class="bundle-grid">
+      <div class="bundle-item"><b>ESP32-S3 主控</b><small>USB-C 开发板</small><span class="bundle-price">¥33～59</span></div>
+      <div class="bundle-item"><b>两轮底盘套装</b><small>含两个减速电机</small><span class="bundle-price">¥25～40</span></div>
+      <div class="bundle-item"><b>TB6612FNG 驱动板</b><small>双路直流电机驱动</small><span class="bundle-price">¥5～8</span></div>
+    </div>
+    <div class="bundle-actions"><span class="bundle-total">预算合计 ¥63～107</span><button class="btn primary" id="openBundle">一键打开三件商品</button><button class="btn" id="copyBundle">复制三件清单</button></div>
   </section>
   <div class="toolbar"><input id="filter" placeholder="筛选，例如：焊台、ESP32、导轨"><span id="count" class="tag"></span></div>
   <main id="content"></main>
@@ -52,6 +63,9 @@ const items=[
  {group:'后续',name:'亚克力防护罩和门盖联锁',qty:'1套',spec:'透明板、磁簧开关',budget:'30～120元',q:'亚克力 防护罩 门禁开关'}
 ];
 const enc=s=>encodeURIComponent(s); const urls=x=>({闲鱼:`https://www.goofish.com/search?q=${enc(x.q)}`,京东:`https://search.jd.com/Search?keyword=${enc(x.q)}`,淘宝:`https://s.taobao.com/search?q=${enc(x.q)}`,拼多多:`https://mobile.yangkeduo.com/search_result.html?search_key=${enc(x.q)}`});
+const bundle=[{name:'ESP32-S3 主控',q:'ESP32-S3 开发板 USB-C'},{name:'两轮底盘套装',q:'两轮小车底盘 减速电机 套装'},{name:'TB6612FNG 驱动板',q:'TB6612FNG 电机驱动板'}];
+document.querySelector('#openBundle').addEventListener('click',()=>{bundle.forEach((x,i)=>setTimeout(()=>window.open(urls(x)['拼多多'],'_blank'),i*180));});
+document.querySelector('#copyBundle').addEventListener('click',async()=>{const text=bundle.map(x=>`${x.name}｜${x.q}`).join('\n')+'\n预算合计 ¥63～107';await navigator.clipboard.writeText(text);const b=document.querySelector('#copyBundle');b.textContent='已复制';setTimeout(()=>b.textContent='复制三件清单',1400);});
 let visible=items.slice();
 function render(){const q=document.querySelector('#filter').value.trim().toLowerCase();visible=items.filter(x=>!q||`${x.name} ${x.spec} ${x.q}`.toLowerCase().includes(q));document.querySelector('#count').textContent=`${visible.length} 项`;
  const groups=['首批','后续']; document.querySelector('#content').innerHTML=groups.map(g=>{const rows=visible.filter(x=>x.group===g);if(!rows.length)return '';return `<section class="section"><h2>${g==='首批'?'第一批可开工':'后续自动换件'}</h2><p>${g==='首批'?'先完成焊接、限位、摄像头定位和手动补焊。':'在第一批稳定后，再增加取件、夹爪和安全罩。'}</p><div class="table-wrap"><table><thead><tr><th>物品</th><th>数量</th><th>规格</th><th>目标价</th><th>搜索入口</th></tr></thead><tbody>${rows.map(x=>{const u=urls(x);return `<tr><td><b>${x.name}</b></td><td class="qty">${x.qty}</td><td>${x.spec}</td><td class="budget">${x.budget}</td><td><div class="linkset"><a class="btn small" target="_blank" rel="noopener" href="${u['闲鱼']}">闲鱼</a><a class="btn small" target="_blank" rel="noopener" href="${u['京东']}">京东</a><a class="btn small" target="_blank" rel="noopener" href="${u['淘宝']}">淘宝</a></div></td></tr>`}).join('')}</tbody></table></div></section>`}).join('')||'<div class="empty">没有匹配项目</div>';}
